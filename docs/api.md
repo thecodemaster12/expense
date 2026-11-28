@@ -3,8 +3,10 @@
 All routes are JSON under `/api`. Every input is validated with the shared Zod schemas. When validation fails, the API returns `400` with field errors:
 
 ```json
-{ "error": "validation", "fields": { "amount": "Must be greater than 0" } }
+{ "error": "validation", "fields": { "amount": "Must be more than 0" } }
 ```
+
+An unknown id returns `404 { "error": "Transaction not found" }`; an unknown path returns `404 { "error": "not found" }`. Create returns `201`, delete returns `204`.
 
 ## Endpoints
 
@@ -32,10 +34,11 @@ All routes are JSON under `/api`. Every input is validated with the shared Zod s
 ## Transactions list and paging
 
 ```
-GET /api/transactions?month=2026-11&account=&category=&type=&cursor=
+GET /api/transactions?month=2026-11&accountId=&categoryId=&type=&cursor=
 ```
 
-- `month` is required, so the query always has a date range.
+- `month` is required, so the query always has a date range (`date >= '2026-11-01' AND date < '2026-12-01'`, which uses the date index).
+- `accountId` matches both sides of a transfer.
 - Returns 50 rows, newest first, ordered by `date DESC, id DESC`.
 - Response: `{ items: [...], nextCursor: "2026-11-03_412" | null }`.
 - The client shows a "Load more" button while `nextCursor` isn't null.
@@ -53,4 +56,4 @@ The sheet's columns, in order: `Date, Type, Category, Amount (৳), Account, To 
 
 ## Auth
 
-Cloudflare Access protects the whole domain. In production, the Worker rejects any request that lacks the `Cf-Access-Jwt-Assertion` header. In local dev, the check is skipped.
+Cloudflare Access protects the whole domain. In production, the Worker also verifies the `Cf-Access-Jwt-Assertion` token on every `/api/*` request (signature, audience, email in `ALLOWED_EMAILS`) and returns `401 { "error": "unauthorized" }` otherwise. In local dev, the check is skipped. Details: `docs/cloudflare.md`, `decisions/0005-auth.md`.

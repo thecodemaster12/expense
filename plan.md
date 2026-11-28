@@ -31,15 +31,17 @@ Goal: real data, deployed to `shompod.<you>.workers.dev`.
 - [ ] Cloudflare account + `wrangler login` + create D1 (`docs/cloudflare.md`)
 - [ ] Hono Worker serving `/api/*` and the built SPA
 - [x] Drizzle schema, first migration, seed script
-- [ ] Transactions API (CRUD, filters, paging) with Zod validation + tests for transfer rules
-- [ ] Accounts + categories API, balance in SQL + tests for the balance formula
+- [x] Transactions API (CRUD, filters, paging) with Zod validation + tests for transfer rules
+- [x] Accounts + categories API, balance in SQL + tests for the balance formula
 - [ ] Summary APIs (`/summary`, `/summary/months`) in SQL + tests for summary math
 - [ ] Switch `api.ts` from dummy data to real API (no screen changes)
 - [ ] First deploy with remote D1
 
 ## Phase 3: Daily use
 
-- [ ] Cloudflare Access login wall (dashboard steps in `docs/cloudflare.md`) + header check in Worker
+- [ ] Cloudflare Access login wall: only allow-listed emails, email one-time code, 30-day session; Access on `workers.dev` + preview URLs off (`docs/cloudflare.md`, `decisions/0005-auth.md`)
+- [ ] Worker verifies the Access token (signature, app audience, email in `ALLOWED_EMAILS`); skipped in local dev
+- [ ] Security headers (CSP, no framing, no sniffing)
 - [ ] Real profile: `GET /api/me` reads the Access email; Sign out goes to `/cdn-cgi/access/logout`
 - [ ] PWA: manifest, icons, install, offline shell
 - [ ] CSV import with preview (parser tests) and CSV export
@@ -47,7 +49,7 @@ Goal: real data, deployed to `shompod.<you>.workers.dev`.
 
 ## Phase 4: Later
 
-- [ ] Multi-user: `created_by` from the Access email
+- [ ] Multi-user: add the email to Access + `ALLOWED_EMAILS`; `created_by` from the Access email. Decide then: one shared household book (default today) or a separate book per person (filter every query by owner)
 - [ ] Monthly budget per category, warning at 80%
 - [ ] Recurring entries (rent on the 1st)
 - [ ] Weekly cash count / reconcile (from the Stitch design)

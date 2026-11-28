@@ -71,7 +71,7 @@ balance(account) = opening_balance
                  - SUM(transfer where account_id    = account)
 ```
 
-Computed in SQL, never by loading rows into the Worker.
+Computed in SQL, never by loading rows into the Worker. It's all-time, so it's the one allowed query on `transactions` without a date range: two correlated subqueries per account that use the `account_id` and `to_account_id` indexes, so each account reads only its own rows (never a full scan). About 7,000 rows a year for one person, far under D1's free 5M reads/day.
 
 ## Monthly summary
 

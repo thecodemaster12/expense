@@ -47,14 +47,32 @@ First time on a new machine: `npm run db:migrate:local` (creates the tables and 
 
 ## Login wall with Access (Phase 3)
 
-1. In the dashboard, open **Zero Trust**. The first time, pick a team name and the **Free** plan. It may ask for a card for verification, but the Free plan is not charged.
-2. Go to **Access → Applications → Add an application → Self-hosted**.
-3. Set the application domain to `shompod.<your-subdomain>.workers.dev`.
-4. Add a policy: Action **Allow**, Include **Emails** → your email. (Later, add your wife's email here.)
-5. Under login methods, keep **One-time PIN**.
-6. Save, then open the app URL. You should see the Cloudflare sign-in page.
+Nobody reaches the app or the API without signing in. There is no sign-up page: only emails you put on the allow list can get a code. See `decisions/0005-auth.md`.
 
-Every request then carries a `Cf-Access-Jwt-Assertion` header, and the Worker rejects requests without it in production.
+**How signing in works:** open the app URL → Cloudflare's sign-in page → type your email → if it's on the list, a 6-digit code arrives by email → enter it → you stay signed in for 30 days.
+
+**Adding a person later** gives them the same data as you (one shared book): add their email in step 4 below and to `ALLOWED_EMAILS`.
+
+### Dashboard steps
+
+1. In the dashboard, open **Zero Trust**. The first time, pick a team name and the **Free** plan. It may ask for a card for verification, but the Free plan is not charged. Note the team name: `https://<team>.cloudflareaccess.com`.
+2. Go to **Access → Applications → Add an application → Self-hosted**.
+3. Set the application domain to `shompod.<your-subdomain>.workers.dev`. Session duration: **1 month**.
+4. Add a policy: Action **Allow**, Include **Emails** → your email only.
+5. Login methods: keep **One-time PIN**. (Google login can be added later.)
+6. Save. Copy the application's **Audience (AUD) tag** from its Overview.
+7. In **Workers & Pages → shompod → Settings → Domains & Routes**: turn on **Cloudflare Access** for `workers.dev`, and turn **off Preview URLs** (they could skip the login).
+8. Give the Worker its settings (not secrets, but kept out of the repo):
+   ```bash
+   npx wrangler secret put ACCESS_TEAM_DOMAIN   # https://<team>.cloudflareaccess.com
+   npx wrangler secret put ACCESS_AUD           # the AUD tag from step 6
+   npx wrangler secret put ALLOWED_EMAILS       # your email; comma-separate to add more later
+   ```
+9. Open the app URL in a private window. You should see the Cloudflare sign-in page, and `/api/health` without signing in must not return data.
+
+### What the Worker checks
+
+Every `/api/*` request must carry a `Cf-Access-Jwt-Assertion` token. The Worker verifies its signature with the team's public keys, checks the audience is this app, and checks the email is in `ALLOWED_EMAILS`. Anything else gets `401`. So even if Access were misconfigured, the API stays closed. In local dev (`npm run dev`) the check is skipped and you are a fake local user.
 
 ## Backups
 

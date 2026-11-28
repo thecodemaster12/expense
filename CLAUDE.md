@@ -63,7 +63,7 @@ Non-goals: SaaS/sign-up, bank or bKash API sync, native app.
 ```bash
 npm run dev          # app + API locally (http://localhost:5173, API at /api/*)
 npm run build        # type-check + production build
-npm test             # Vitest
+npm test             # Vitest: unit (Node) + worker (workerd + local D1, migrated per test file)
 npm run lint
 npm run cf-typegen   # regenerate worker-configuration.d.ts (also runs on npm install)
 npm run deploy       # build + wrangler deploy (Phase 2)
