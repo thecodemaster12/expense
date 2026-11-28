@@ -5,14 +5,17 @@ import { Money } from '../../ui/Money.tsx'
 
 function Stat({ label, icon: Icon, tone, children }: { label: string; icon: LucideIcon; tone: string; children: ReactNode }) {
   return (
-    <div className="rounded-card border border-border bg-surface p-4 shadow-card">
+    <div className="@container rounded-card border border-border bg-surface p-4 shadow-card">
       <div className="flex items-start justify-between gap-2">
         <p className="font-mono text-mono-label uppercase text-muted">{label}</p>
         <span className={`grid size-7 shrink-0 place-items-center rounded-input ${tone}`} aria-hidden>
           <Icon size={15} />
         </span>
       </div>
-      <div className="mt-2 font-mono text-money-lg">{children}</div>
+      {/* shrinks to fit the card (cqi = % of card width), so lakh amounts like ৳12,15,000 never overflow */}
+      <div className="mt-2 font-mono text-money-lg" style={{ fontSize: 'min(var(--text-money-lg), 14cqi)' }}>
+        {children}
+      </div>
     </div>
   )
 }
@@ -22,7 +25,8 @@ export function StatCards({ summary }: { summary: Summary | undefined }) {
   const s = summary
   const dash = <span className="text-muted">—</span>
   return (
-    <div className="grid grid-cols-2 gap-3">
+    // lg–xl: the right column is too narrow for two cards side by side (lakh amounts overflow), so stack them
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-1 xl:grid-cols-2">
       <Stat label="Income" icon={ArrowDownLeft} tone="bg-income-soft text-primary">
         {s ? <Money amount={s.income} /> : dash}
       </Stat>
