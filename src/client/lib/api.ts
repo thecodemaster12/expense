@@ -3,6 +3,7 @@
 import type { Account, AccountInput, AccountPatch } from '../../shared/schemas/account.ts'
 import type { Category, CategoryInput, CategoryPatch } from '../../shared/schemas/category.ts'
 import type { Group, GroupInput } from '../../shared/schemas/group.ts'
+import type { ImportResult, ImportRow } from '../../shared/schemas/import.ts'
 import type { Me } from '../../shared/schemas/me.ts'
 import type { MonthTotals, Summary } from '../../shared/schemas/summary.ts'
 import type { NewTransaction, Transaction, TransactionPage, TransactionQuery } from '../../shared/schemas/transaction.ts'
@@ -10,8 +11,8 @@ import { ApiError } from './api-error.ts'
 
 export { ApiError }
 
-/** Sends JSON to /api, returns the parsed body; any non-2xx becomes an ApiError with field messages. */
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+/** Sends JSON to /api; any non-2xx becomes an ApiError with field messages. */
+async function send(method: string, path: string, body?: unknown): Promise<Response> {
   let res: Response
   try {
     res = await fetch(`/api${path}`, {
@@ -30,13 +31,17 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     throw new ApiError(401, 'Signed out. Opening sign-in…')
   }
   if (res.status === 401) throw new ApiError(401, 'This email is not allowed. Sign out and use an allowed email.')
-  if (res.status === 204) return undefined as T
-  const data: unknown = await res.json().catch(() => null)
   if (!res.ok) {
-    const { error, fields } = (data ?? {}) as { error?: string; fields?: Record<string, string> }
+    const { error, fields } = ((await res.json().catch(() => null)) ?? {}) as { error?: string; fields?: Record<string, string> }
     throw new ApiError(res.status, error ?? `Request failed (${res.status})`, fields)
   }
-  return data as T
+  return res
+}
+
+/** JSON in, parsed JSON out (nothing for 204). */
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const res = await send(method, path, body)
+  return (res.status === 204 ? undefined : await res.json()) as T
 }
 
 /** Query string from defined values only, e.g. { month: '2026-11', type: undefined } → "?month=2026-11". */
@@ -67,6 +72,11 @@ export const getGroup = (id: number) => request<Group>('GET', `/groups/${id}`)
 export const createGroup = (input: GroupInput) => request<Group>('POST', '/groups', input)
 export const updateGroup = (id: number, input: GroupInput) => request<Group>('PATCH', `/groups/${id}`, input)
 export const deleteGroup = (id: number) => request<void>('DELETE', `/groups/${id}`)
+
+/** Every entry as a CSV file (Google Sheet columns + Group). */
+export const exportCsv = async () => (await send('GET', '/export.csv')).blob()
+/** One chunk of parsed rows (≤ IMPORT_CHUNK); names are matched or created on the server. */
+export const importRows = (rows: ImportRow[]) => request<ImportResult>('POST', '/import', { rows })
 
 export const getSummary = (month: string) => request<Summary>('GET', `/summary${query({ month })}`)
 export const getMonthTotals = (from: string, to: string) => request<MonthTotals[]>('GET', `/summary/months${query({ from, to })}`)

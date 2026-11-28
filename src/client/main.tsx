@@ -7,6 +7,7 @@ import { AccountsPage } from './features/accounts/AccountsPage.tsx'
 import { DashboardPage } from './features/dashboard/DashboardPage.tsx'
 import { ExportPage } from './features/export/ExportPage.tsx'
 import { PrintPage } from './features/export/PrintPage.tsx'
+import { ImportPage } from './features/import/ImportPage.tsx'
 import { SettingsPage } from './features/settings/SettingsPage.tsx'
 import { AddPage } from './features/transactions/AddPage.tsx'
 import { EditPage } from './features/transactions/EditPage.tsx'
@@ -27,6 +28,7 @@ const router = createBrowserRouter([
       { path: '/transactions/:id/edit', element: <EditPage /> },
       { path: '/groups/:id/edit', element: <GroupEditPage /> },
       { path: '/export', element: <ExportPage /> },
+      { path: '/import', element: <ImportPage /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },

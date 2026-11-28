@@ -46,7 +46,7 @@ Goal: real data, deployed to `shompod.<you>.workers.dev`.
 - [x] Security headers (CSP, no framing, no sniffing)
 - [x] Real profile: `GET /api/me` reads the Access email; Sign out goes to `/cdn-cgi/access/logout`
 - [ ] PWA: manifest, icons, install, offline shell
-- [ ] CSV import with preview (parser tests) and CSV export
+- [x] CSV import with preview (parser tests) and CSV export
 - [ ] Dark mode from the same tokens
 
 ## Phase 4: Later

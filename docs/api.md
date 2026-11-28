@@ -32,8 +32,8 @@ An unknown id returns `404 { "error": "Transaction not found" }`; an unknown pat
 | DELETE | `/api/groups/:id` | Delete the group and its items in one batch |
 | GET | `/api/summary?month=YYYY-MM` | `{ income, spent, saved, savingsRate, byCategory: [{ category, amount, share }] }` |
 | GET | `/api/summary/months?from=YYYY-MM&to=YYYY-MM` | Per-month `{ month, income, spent, saved }`, every month in the range (empty ones as 0). At most 24 months per request. |
-| GET | `/api/export.csv` | Export all transactions |
-| POST | `/api/import` | Import Google Sheet CSV (`?dryRun=1` returns a preview) |
+| GET | `/api/export.csv` | Every entry as CSV (sheet columns + Group), oldest first: a backup you can import again |
+| POST | `/api/import` | `{ rows }`: up to 500 parsed rows (names, not ids). Matches names ignoring case, creates missing accounts/categories, saves the rows in one batch |
 
 ## Transactions list and paging
 
@@ -56,13 +56,14 @@ Made in the browser from existing endpoints (summary + all pages of the month's 
 
 ## CSV import
 
-The sheet's columns, in order: `Date, Type, Category, Amount (৳), Account, To account, Note, Month`
+The sheet's columns, in order: `Date, Type, Category, Amount (৳), Account, To account, Note, Month`, plus an optional `Group` column (our own export writes it, so groups survive a round-trip).
 
-- `Month` is ignored.
-- Dates may be `3 Nov 2026` or `2026-11-03`.
-- Amount has `৳` and commas stripped.
-- Type, category and account are matched by name, case-insensitive. Missing categories and accounts are created.
-- With `dryRun`, the API returns the row count and per-row errors. Without it, it inserts everything in one D1 batch.
+- The browser parses the file (`src/shared/schemas/import.ts`, tested) and shows a preview: entry count, totals, date range, new accounts/categories, and every bad line with the reason. Bad lines are skipped.
+- `Month` is ignored. Dates may be `3 Nov 2026` or `2026-11-03`. Amount has `৳` and commas stripped; it must be a whole number above 0.
+- Type, category and account are matched by name, ignoring case. Missing ones are created (a category gets its kind from the rows that use it; using one name as both expense and income is an error).
+- Rows go to the API in chunks of 500 (never splitting a group) to stay under the Worker's CPU limit. Each chunk is checked again on the server and saved in one D1 batch, so a chunk is all-or-nothing; if a later chunk fails, the earlier ones stay and the screen says how many were saved.
+- Importing the same file twice adds its entries twice.
+- Export guards cells that start with `=`, `+`, `-` or `@` with a leading `'` (so Excel doesn't run them as formulas); import removes that guard.
 
 ## Auth
 

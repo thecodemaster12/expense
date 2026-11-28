@@ -3,6 +3,7 @@ import { secureHeaders } from 'hono/secure-headers'
 import { accountsRoute } from './features/accounts/accounts.route.ts'
 import { categoriesRoute } from './features/categories/categories.route.ts'
 import { groupsRoute } from './features/groups/groups.route.ts'
+import { ioRoute } from './features/io/io.route.ts'
 import { meRoute } from './features/me/me.route.ts'
 import { summaryRoute } from './features/summary/summary.route.ts'
 import { transactionsRoute } from './features/transactions/transactions.route.ts'
@@ -28,6 +29,7 @@ app.route('/categories', categoriesRoute)
 app.route('/groups', groupsRoute)
 app.route('/summary', summaryRoute)
 app.route('/transactions', transactionsRoute)
+app.route('/', ioRoute)
 
 app.notFound((c) => c.json({ error: 'not found' }, 404))
 app.onError((err, c) => {

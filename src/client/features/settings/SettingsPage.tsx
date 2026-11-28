@@ -1,9 +1,32 @@
 import { ChevronRight, Download, FileDown, Upload } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router'
+import { todayDhaka } from '../../../shared/date.ts'
+import * as api from '../../lib/api.ts'
 import { Button } from '../../ui/Button.tsx'
+import { useToast } from '../../ui/toast-context.ts'
 import { CategoryManager } from './CategoryManager.tsx'
 
 export function SettingsPage() {
+  const toast = useToast()
+  const [exporting, setExporting] = useState(false)
+
+  async function exportAll() {
+    setExporting(true)
+    try {
+      const url = URL.createObjectURL(await api.exportCsv())
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `shompod-all-${todayDhaka()}.csv`
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } catch {
+      toast({ message: "Couldn't export. Check your connection and try again." })
+    } finally {
+      setExporting(false)
+    }
+  }
+
   return (
     <div className="max-w-xl space-y-6">
       <h1 className="text-headline-sm lg:text-headline">Settings</h1>
@@ -23,13 +46,18 @@ export function SettingsPage() {
           </span>
           <ChevronRight size={18} aria-hidden className="text-muted" />
         </Link>
-        <p className="mt-4 text-body-sm text-muted">Import from your Google Sheet or export everything as CSV. Coming in Phase 3.</p>
+        <p className="mt-4 text-body-sm text-muted">
+          Move data in from your Google Sheet, or download everything as CSV (a backup you can import again).
+        </p>
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <Button variant="secondary" disabled>
+          <Link
+            to="/import"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-input border border-border-input bg-surface text-label font-semibold text-secondary hover:bg-surface-muted"
+          >
             <Upload size={16} aria-hidden /> Import CSV
-          </Button>
-          <Button variant="secondary" disabled>
-            <Download size={16} aria-hidden /> Export CSV
+          </Link>
+          <Button variant="secondary" disabled={exporting} onClick={exportAll}>
+            <Download size={16} aria-hidden /> {exporting ? 'Exporting…' : 'Export CSV'}
           </Button>
         </div>
       </section>
