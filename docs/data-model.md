@@ -42,6 +42,15 @@ created_at     text not null default current_timestamp
 index on (date), index on (account_id), index on (to_account_id), index on (category_id)
 ```
 
+```ts
+// transaction_groups (Phase 3) — one shop visit, e.g. "Shopno"
+id     integer pk
+title  text not null
+
+// transactions gets (Phase 3):
+group_id  integer references transaction_groups(id)  // null for normal entries; index on (group_id)
+```
+
 Later (Phase 4): `created_by text` on transactions, from the Access email.
 
 ## Rules
@@ -53,6 +62,17 @@ Enforced in the shared Zod schema and again in the API. The database repeats the
 - `income`: `category_id` is an income category; `to_account_id` is null.
 - `transfer`: `to_account_id` is required and differs from `account_id`; `category_id` is null.
 - **Transfers are never income or spending.** They only move money between accounts.
+
+## Group expense (Phase 3)
+
+A group is one shop visit with several items ("Shopno": rice, oil, shampoo). See `decisions/0006-group-expense.md`.
+
+- Each item is a normal `expense` row with `group_id` set; its note is the item name. Items can have different categories.
+- All items in a group share one date and one account (one payment). The API enforces this.
+- Expenses only: no income or transfers in a group.
+- The group's total is `SUM(amount)` of its items, computed in SQL, never stored.
+- Because items are ordinary expenses, balances, summaries, category totals and filters need no changes.
+- Deleting a group deletes its items in one batch.
 
 ## Deleting a category
 

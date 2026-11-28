@@ -26,6 +26,9 @@ An unknown id returns `404 { "error": "Transaction not found" }`; an unknown pat
 | POST | `/api/transactions` | Create |
 | PATCH | `/api/transactions/:id` | Update (send the whole transaction, same schema as create) |
 | DELETE | `/api/transactions/:id` | Delete |
+| POST | `/api/groups` | Phase 3. Create a group with its items in one batch: `{ title, date, accountId, items: [{ note, amount, categoryId }] }` |
+| PATCH | `/api/groups/:id` | Phase 3. Replace title, date, account and items (same body as create) |
+| DELETE | `/api/groups/:id` | Phase 3. Delete the group and its items in one batch |
 | GET | `/api/summary?month=YYYY-MM` | `{ income, spent, saved, savingsRate, byCategory: [{ category, amount, share }] }` |
 | GET | `/api/summary/months?from=YYYY-MM&to=YYYY-MM` | Per-month `{ month, income, spent, saved }` |
 | GET | `/api/export.csv` | Export all transactions |
@@ -43,6 +46,12 @@ GET /api/transactions?month=2026-11&accountId=&categoryId=&type=&cursor=
 - Response: `{ items: [...], nextCursor: "2026-11-03_412" | null }`.
 - The client shows a "Load more" button while `nextCursor` isn't null.
 - The cursor is keyset paging (`(date, id) < (cursorDate, cursorId)`). It stays fast as the data grows.
+
+Phase 3: list items carry `groupId`, and the response adds `groups: { [id]: { title, total, count } }` for the groups on the page, so the client can draw collapsible group rows.
+
+## Month export (Phase 3)
+
+Made in the browser from existing endpoints (summary + all pages of the month's transactions); no export endpoint. Excel uses a lazy-loaded `.xlsx` library; PDF is a print-ready page saved with the browser's "Save as PDF".
 
 ## CSV import
 
