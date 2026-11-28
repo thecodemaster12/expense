@@ -1,6 +1,6 @@
 # 0003 — Build the UI first with dummy data
 
-**Status:** accepted, 2026-10-30
+**Status:** done, 2026-11-28. `api.ts` now calls the real API; the fake server and fixtures were deleted. The sample-data generator lives on in `scripts/sample-data.ts` for local use.
 
 ## Context
 

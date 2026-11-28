@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { accountsRoute } from './features/accounts/accounts.route.ts'
 import { categoriesRoute } from './features/categories/categories.route.ts'
+import { meRoute } from './features/me/me.route.ts'
 import { summaryRoute } from './features/summary/summary.route.ts'
 import { transactionsRoute } from './features/transactions/transactions.route.ts'
 import { HttpError } from './lib/http.ts'
@@ -8,6 +9,7 @@ import { HttpError } from './lib/http.ts'
 const app = new Hono<{ Bindings: Env }>().basePath('/api')
 
 app.get('/health', (c) => c.json({ ok: true }))
+app.route('/me', meRoute)
 app.route('/accounts', accountsRoute)
 app.route('/categories', categoriesRoute)
 app.route('/summary', summaryRoute)

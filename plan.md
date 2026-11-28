@@ -34,7 +34,7 @@ Goal: real data, deployed to `shompod.<you>.workers.dev`.
 - [x] Transactions API (CRUD, filters, paging) with Zod validation + tests for transfer rules
 - [x] Accounts + categories API, balance in SQL + tests for the balance formula
 - [x] Summary APIs (`/summary`, `/summary/months`) in SQL + tests for summary math
-- [ ] Switch `api.ts` from dummy data to real API (no screen changes)
+- [x] Switch `api.ts` from dummy data to real API (no screen changes)
 - [ ] First deploy with remote D1
 
 ## Phase 3: Daily use

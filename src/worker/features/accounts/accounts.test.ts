@@ -66,6 +66,14 @@ describe('create and edit', () => {
     expect((await newAccount({ name: 'Chosen Color', color: 'orange' })).color).toBe('orange')
   })
 
+  it('puts a new account at the end of the list', async () => {
+    const before = (await (await send('GET', '/api/accounts')).json()) as Account[]
+    const a = await newAccount({ name: 'Newest' })
+    const after = (await (await send('GET', '/api/accounts')).json()) as Account[]
+    expect(a.sortOrder).toBe(Math.max(...before.map((x) => x.sortOrder)) + 1)
+    expect(after.at(-1)?.id).toBe(a.id)
+  })
+
   it('a rename changes only the name', async () => {
     const a = await newAccount({ name: 'Savings Box', openingBalance: 7000, icon: 'safe', color: 'teal' })
     const res = await send('PATCH', `/api/accounts/${a.id}`, { name: 'Savings Jar' })

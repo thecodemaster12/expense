@@ -1,38 +1,58 @@
-// The ONLY data door for screens (docs/architecture.md).
-// Phase 1: answers come from lib/fake/server.ts after a short delay.
-// Phase 2: swap these bodies for fetch('/api/...') calls; signatures stay the same.
-import type { AccountInput, AccountPatch } from '../../shared/schemas/account.ts'
-import type { CategoryInput, CategoryPatch } from '../../shared/schemas/category.ts'
-import type { NewTransaction, TransactionQuery } from '../../shared/schemas/transaction.ts'
-import * as fake from './fake/server.ts'
+// The ONLY data door for screens, and the only file that calls fetch (docs/architecture.md).
+// Responses are trusted as typed: our own API, shared schemas, inputs validated on the server.
+import type { Account, AccountInput, AccountPatch } from '../../shared/schemas/account.ts'
+import type { Category, CategoryInput, CategoryPatch } from '../../shared/schemas/category.ts'
+import type { Me } from '../../shared/schemas/me.ts'
+import type { MonthTotals, Summary } from '../../shared/schemas/summary.ts'
+import type { NewTransaction, Transaction, TransactionPage, TransactionQuery } from '../../shared/schemas/transaction.ts'
+import { ApiError } from './api-error.ts'
 
-export { ApiError } from './api-error.ts'
+export { ApiError }
 
-const FAKE_DELAY_MS = 300
-
-/** Runs a fake handler like a network call: async, delayed, and returning a copy. */
-async function call<T>(handler: () => T): Promise<T> {
-  await new Promise((resolve) => setTimeout(resolve, FAKE_DELAY_MS))
-  return structuredClone(handler())
+/** Sends JSON to /api, returns the parsed body; any non-2xx becomes an ApiError with field messages. */
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  let res: Response
+  try {
+    res = await fetch(`/api${path}`, {
+      method,
+      headers: body === undefined ? undefined : { 'content-type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+  } catch {
+    throw new ApiError(0, 'No connection. Check your internet and try again.')
+  }
+  if (res.status === 204) return undefined as T
+  const data: unknown = await res.json().catch(() => null)
+  if (!res.ok) {
+    const { error, fields } = (data ?? {}) as { error?: string; fields?: Record<string, string> }
+    throw new ApiError(res.status, error ?? `Request failed (${res.status})`, fields)
+  }
+  return data as T
 }
 
-export const getMe = () => call(() => fake.getMe())
+/** Query string from defined values only, e.g. { month: '2026-11', type: undefined } → "?month=2026-11". */
+function query(params: Record<string, string | number | undefined>) {
+  const defined = Object.entries(params).filter((e): e is [string, string | number] => e[1] !== undefined)
+  return defined.length ? `?${new URLSearchParams(defined.map(([k, v]) => [k, String(v)]))}` : ''
+}
 
-export const listAccounts = () => call(() => fake.listAccounts())
-export const createAccount = (input: AccountInput) => call(() => fake.createAccount(input))
-export const updateAccount = (id: number, patch: AccountPatch) => call(() => fake.updateAccount(id, patch))
+export const getMe = () => request<Me>('GET', '/me')
 
-export const listCategories = () => call(() => fake.listCategories())
-export const createCategory = (input: CategoryInput) => call(() => fake.createCategory(input))
-export const updateCategory = (id: number, patch: CategoryPatch) => call(() => fake.updateCategory(id, patch))
-export const getCategoryUsage = (id: number) => call(() => fake.getCategoryUsage(id))
-export const deleteCategory = (id: number, moveTo?: number) => call(() => fake.deleteCategory(id, moveTo))
+export const listAccounts = () => request<Account[]>('GET', '/accounts')
+export const createAccount = (input: AccountInput) => request<Account>('POST', '/accounts', input)
+export const updateAccount = (id: number, patch: AccountPatch) => request<Account>('PATCH', `/accounts/${id}`, patch)
 
-export const listTransactions = (query: TransactionQuery) => call(() => fake.listTransactions(query))
-export const getTransaction = (id: number) => call(() => fake.getTransaction(id))
-export const createTransaction = (input: NewTransaction) => call(() => fake.createTransaction(input))
-export const updateTransaction = (id: number, input: NewTransaction) => call(() => fake.updateTransaction(id, input))
-export const deleteTransaction = (id: number) => call(() => fake.deleteTransaction(id))
+export const listCategories = () => request<Category[]>('GET', '/categories')
+export const createCategory = (input: CategoryInput) => request<Category>('POST', '/categories', input)
+export const updateCategory = (id: number, patch: CategoryPatch) => request<Category>('PATCH', `/categories/${id}`, patch)
+export const getCategoryUsage = (id: number) => request<{ count: number }>('GET', `/categories/${id}/usage`)
+export const deleteCategory = (id: number, moveTo?: number) => request<void>('DELETE', `/categories/${id}${query({ moveTo })}`)
 
-export const getSummary = (month: string) => call(() => fake.getSummary(month))
-export const getMonthTotals = (from: string, to: string) => call(() => fake.getMonthTotals(from, to))
+export const listTransactions = (q: TransactionQuery) => request<TransactionPage>('GET', `/transactions${query(q)}`)
+export const getTransaction = (id: number) => request<Transaction>('GET', `/transactions/${id}`)
+export const createTransaction = (input: NewTransaction) => request<Transaction>('POST', '/transactions', input)
+export const updateTransaction = (id: number, input: NewTransaction) => request<Transaction>('PATCH', `/transactions/${id}`, input)
+export const deleteTransaction = (id: number) => request<void>('DELETE', `/transactions/${id}`)
+
+export const getSummary = (month: string) => request<Summary>('GET', `/summary${query({ month })}`)
+export const getMonthTotals = (from: string, to: string) => request<MonthTotals[]>('GET', `/summary/months${query({ from, to })}`)

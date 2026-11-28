@@ -24,7 +24,7 @@ Screen component
   → D1
 ```
 
-In Phase 1, `api.ts` returns dummy data instead of calling the network. Screens don't know the difference. See `decisions/0003-ui-first-with-dummy-data.md`.
+`api.ts` calls the Worker with `fetch`; any non-2xx becomes an `ApiError` with field messages for inline errors. (Phase 1 used dummy data behind the same functions, so screens didn't change: `decisions/0003-ui-first-with-dummy-data.md`.)
 
 ## Folder layout
 
@@ -55,8 +55,7 @@ Feature-based on both sides. See `decisions/0002-feature-folders.md`.
     │       └── io/            # CSV import/export
     └── client/
         ├── main.tsx           # router + query client
-        ├── lib/api.ts         # typed fetch wrappers (dummy data in Phase 1)
-        ├── lib/fixtures.ts    # dummy data (Phase 1 only)
+        ├── lib/api.ts         # typed fetch wrappers, the only file that calls fetch
         ├── ui/                # shared design-system pieces: Button, Chip, Card, Money, Sheet, Toast
         ├── layout/            # AppShell, TabBar, Sidebar, AddButton
         └── features/

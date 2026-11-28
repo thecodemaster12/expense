@@ -6,7 +6,7 @@ import type { Db } from '../../db/index.ts'
 import { accounts, transactions } from '../../db/schema.ts'
 import { HttpError, notFound, uniqueName } from '../../lib/http.ts'
 
-type NewAccount = Omit<Account, 'id' | 'balance' | 'color'> & { color?: Color }
+type NewAccount = Omit<Account, 'id' | 'balance' | 'color' | 'sortOrder'> & { color?: Color; sortOrder?: number }
 
 /**
  * balance = opening + income − expense − transfers out + transfers in (docs/data-model.md → Balance).
@@ -30,9 +30,12 @@ async function getAccount(db: Db, id: number): Promise<Account> {
   return row ?? notFound('Account')
 }
 
+/** New accounts go to the end of the list and get the next unused color, unless given. */
 export async function createAccount(db: Db, input: NewAccount): Promise<Account> {
-  const color = input.color ?? nextColor((await db.select({ color: accounts.color }).from(accounts)).map((a) => a.color))
-  const [row] = await uniqueName(db.insert(accounts).values({ ...input, color }).returning({ id: accounts.id }))
+  const existing = await db.select({ color: accounts.color, sortOrder: accounts.sortOrder }).from(accounts)
+  const sortOrder = input.sortOrder ?? Math.max(-1, ...existing.map((a) => a.sortOrder)) + 1
+  const color = input.color ?? nextColor(existing.map((a) => a.color))
+  const [row] = await uniqueName(db.insert(accounts).values({ ...input, color, sortOrder }).returning({ id: accounts.id }))
   return getAccount(db, row.id)
 }
 
