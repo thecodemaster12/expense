@@ -21,6 +21,20 @@ export function groupByDay(items: Transaction[]): DayGroup[] {
   return groups
 }
 
+export type Row = { kind: 'single'; t: Transaction } | { kind: 'group'; groupId: number; items: Transaction[] }
+
+/** A day's items as rows: a group's items (consecutive, same groupId) fold into one collapsible row. */
+export function foldGroups(items: Transaction[]): Row[] {
+  const rows: Row[] = []
+  for (const t of items) {
+    const last = rows.at(-1)
+    if (t.groupId === null) rows.push({ kind: 'single', t })
+    else if (last?.kind === 'group' && last.groupId === t.groupId) last.items.push(t)
+    else rows.push({ kind: 'group', groupId: t.groupId, items: [t] })
+  }
+  return rows
+}
+
 /** "৳450 · Food" or "৳5,000 · Bank → bKash" for toasts and confirm dialogs. */
 export function describe(t: Transaction, accounts: Account[] = [], categories: Category[] = []) {
   const name = (list: { id: number; name: string }[], id: number | null) => list.find((x) => x.id === id)?.name ?? '?'

@@ -24,11 +24,12 @@ An unknown id returns `404 { "error": "Transaction not found" }`; an unknown pat
 | GET | `/api/transactions` | Filtered list, newest first, paged |
 | GET | `/api/transactions/:id` | One transaction (for the edit screen) |
 | POST | `/api/transactions` | Create |
-| PATCH | `/api/transactions/:id` | Update (send the whole transaction, same schema as create) |
-| DELETE | `/api/transactions/:id` | Delete |
-| POST | `/api/groups` | Phase 3. Create a group with its items in one batch: `{ title, date, accountId, items: [{ note, amount, categoryId }] }` |
-| PATCH | `/api/groups/:id` | Phase 3. Replace title, date, account and items (same body as create) |
-| DELETE | `/api/groups/:id` | Phase 3. Delete the group and its items in one batch |
+| PATCH | `/api/transactions/:id` | Update (send the whole transaction, same schema as create). A group item returns 400: edit its group. |
+| DELETE | `/api/transactions/:id` | Delete. A group item returns 400: delete its group. |
+| GET | `/api/groups/:id` | One group with its items (for the edit screen) |
+| POST | `/api/groups` | Create a group with its items in one batch: `{ title, date, accountId, items: [{ note, amount, categoryId }] }` |
+| PATCH | `/api/groups/:id` | Replace title, date, account and items (same body as create) |
+| DELETE | `/api/groups/:id` | Delete the group and its items in one batch |
 | GET | `/api/summary?month=YYYY-MM` | `{ income, spent, saved, savingsRate, byCategory: [{ category, amount, share }] }` |
 | GET | `/api/summary/months?from=YYYY-MM&to=YYYY-MM` | Per-month `{ month, income, spent, saved }`, every month in the range (empty ones as 0). At most 24 months per request. |
 | GET | `/api/export.csv` | Export all transactions |
@@ -47,11 +48,11 @@ GET /api/transactions?month=2026-11&accountId=&categoryId=&type=&cursor=
 - The client shows a "Load more" button while `nextCursor` isn't null.
 - The cursor is keyset paging (`(date, id) < (cursorDate, cursorId)`). It stays fast as the data grows.
 
-Phase 3: list items carry `groupId`, and the response adds `groups: { [id]: { title, total, count } }` for the groups on the page, so the client can draw collapsible group rows.
+List items carry `groupId`, and the response adds `groups: { [id]: { title, total, count } }` for the groups on the page, so the client can draw collapsible group rows.
 
-## Month export (Phase 3)
+## Month export
 
-Made in the browser from existing endpoints (summary + all pages of the month's transactions); no export endpoint. Excel uses a lazy-loaded `.xlsx` library; PDF is a print-ready page saved with the browser's "Save as PDF".
+Made in the browser from existing endpoints (summary + all pages of the month's transactions); no export endpoint. Screen: `/export?month=` (Dashboard download icon, Settings → Data). Excel uses `write-excel-file`, loaded only when exporting: sheets Summary and Entries, amounts as numbers in a ৳ lakh format. PDF is `/export/print?month=`, a print-ready page outside the app shell; the browser's "Save as PDF" makes the file. Code: `src/client/features/export/`.
 
 ## CSV import
 

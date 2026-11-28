@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from 'react'
-import { addDays, todayDhaka } from '../../../shared/date.ts'
 import type { Account } from '../../../shared/schemas/account.ts'
 import type { Category } from '../../../shared/schemas/category.ts'
 import { fieldErrors } from '../../../shared/schemas/common.ts'
@@ -10,6 +9,7 @@ import { Field } from '../../ui/Field.tsx'
 import { Input } from '../../ui/Input.tsx'
 import { SegmentedControl } from '../../ui/SegmentedControl.tsx'
 import { AmountInput } from './AmountInput.tsx'
+import { DateField } from './DateField.tsx'
 import { categoriesFor, changeType, toInput, type FormState } from './form.ts'
 
 const types: { value: TransactionType; label: string }[] = [
@@ -43,8 +43,6 @@ export function TransactionForm({ accounts, categories, initial, saving, serverE
   // Archived accounts stay visible only if this entry already uses them (editing old entries).
   const active = accounts.filter((a) => !a.archived || a.id === initial.accountId || a.id === initial.toAccountId)
   const transfer = form.type === 'transfer'
-  const today = todayDhaka()
-  const yesterday = addDays(today, -1)
 
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -100,17 +98,7 @@ export function TransactionForm({ accounts, categories, initial, saving, serverE
         </Field>
       )}
 
-      <Field label="Date" error={errors.date}>
-        <div className="flex flex-wrap items-center gap-2">
-          <Chip selected={form.date === today} onClick={() => set({ date: today })}>
-            Today
-          </Chip>
-          <Chip selected={form.date === yesterday} onClick={() => set({ date: yesterday })}>
-            Yesterday
-          </Chip>
-          <Input type="date" aria-label="Pick a date" value={form.date} onChange={(e) => set({ date: e.target.value })} />
-        </div>
-      </Field>
+      <DateField value={form.date} error={errors.date} onChange={(date) => set({ date })} />
 
       <Field label="Note (optional)" error={errors.note}>
         <Input

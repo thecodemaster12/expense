@@ -36,6 +36,12 @@ export const categories = sqliteTable(
   ],
 )
 
+/** One shop visit ("Shopno"); its items are expenses with group_id set (decisions/0006-group-expense.md). */
+export const transactionGroups = sqliteTable('transaction_groups', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  title: text('title').notNull(),
+})
+
 export const transactions = sqliteTable(
   'transactions',
   {
@@ -47,6 +53,7 @@ export const transactions = sqliteTable(
     toAccountId: integer('to_account_id').references(() => accounts.id), // transfer only
     categoryId: integer('category_id').references(() => categories.id), // null for transfer
     note: text('note'),
+    groupId: integer('group_id').references(() => transactionGroups.id), // group items only
     createdAt: text('created_at').notNull().default(sql`(current_timestamp)`), // UTC; only orders entries within a day
   },
   (t) => [
@@ -54,6 +61,7 @@ export const transactions = sqliteTable(
     index('transactions_account_idx').on(t.accountId),
     index('transactions_to_account_idx').on(t.toAccountId),
     index('transactions_category_idx').on(t.categoryId),
+    index('transactions_group_idx').on(t.groupId),
     // Safety net under the Zod rules (docs/data-model.md → Rules). Category kind vs type is checked in the API.
     check('transactions_amount_check', sql`${t.amount} > 0`),
     check('transactions_type_check', sql`${t.type} IN ('income', 'expense', 'transfer')`),

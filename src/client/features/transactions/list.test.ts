@@ -1,12 +1,12 @@
 import { describe as group, expect, it } from 'vitest'
 import type { Transaction } from '../../../shared/schemas/transaction.ts'
-import { describe, groupByDay, readFilters, writeFilters } from './list.ts'
+import { describe, foldGroups, groupByDay, readFilters, writeFilters } from './list.ts'
 
 let nextId = 1
 const tx = (date: string, type: Transaction['type'], amount: number): Transaction =>
   type === 'transfer'
-    ? { id: nextId++, createdAt: '', date, type, amount, accountId: 1, toAccountId: 2, categoryId: null }
-    : { id: nextId++, createdAt: '', date, type, amount, accountId: 1, categoryId: 5, toAccountId: null }
+    ? { id: nextId++, createdAt: '', groupId: null, date, type, amount, accountId: 1, toAccountId: 2, categoryId: null }
+    : { id: nextId++, createdAt: '', groupId: null, date, type, amount, accountId: 1, categoryId: 5, toAccountId: null }
 
 group('groupByDay', () => {
   it('groups consecutive days and sums only expenses', () => {
@@ -24,6 +24,15 @@ group('groupByDay', () => {
   })
 
   it('handles an empty list', () => expect(groupByDay([])).toEqual([]))
+})
+
+group('foldGroups', () => {
+  it('folds consecutive items of one group into a single row, keeping order', () => {
+    const inGroup = (groupId: number) => ({ ...tx('2026-11-02', 'expense', 100), groupId })
+    const [a, b, c, d] = [tx('2026-11-02', 'expense', 1), inGroup(7), inGroup(7), inGroup(8)]
+    const rows = foldGroups([a, b, c, d])
+    expect(rows.map((r) => (r.kind === 'single' ? r.t.id : [r.groupId, r.items.map((t) => t.id)]))).toEqual([a.id, [7, [b.id, c.id]], [8, [d.id]]])
+  })
 })
 
 group('describe', () => {

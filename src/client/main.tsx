@@ -5,9 +5,12 @@ import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
 import './index.css'
 import { AccountsPage } from './features/accounts/AccountsPage.tsx'
 import { DashboardPage } from './features/dashboard/DashboardPage.tsx'
+import { ExportPage } from './features/export/ExportPage.tsx'
+import { PrintPage } from './features/export/PrintPage.tsx'
 import { SettingsPage } from './features/settings/SettingsPage.tsx'
 import { AddPage } from './features/transactions/AddPage.tsx'
 import { EditPage } from './features/transactions/EditPage.tsx'
+import { GroupEditPage } from './features/transactions/GroupEditPage.tsx'
 import { TransactionsPage } from './features/transactions/TransactionsPage.tsx'
 import { AppShell } from './layout/AppShell.tsx'
 import { ToastProvider } from './ui/ToastProvider.tsx'
@@ -22,9 +25,13 @@ const router = createBrowserRouter([
       { path: '/settings', element: <SettingsPage /> },
       { path: '/add', element: <AddPage /> },
       { path: '/transactions/:id/edit', element: <EditPage /> },
+      { path: '/groups/:id/edit', element: <GroupEditPage /> },
+      { path: '/export', element: <ExportPage /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
+  // outside the shell: no sidebar or tab bar in the printed PDF
+  { path: '/export/print', element: <PrintPage /> },
 ])
 
 // No polling: free-tier limits (docs/architecture.md). Data refreshes after our own writes.

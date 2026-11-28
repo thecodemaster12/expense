@@ -43,11 +43,11 @@ index on (date), index on (account_id), index on (to_account_id), index on (cate
 ```
 
 ```ts
-// transaction_groups (Phase 3) — one shop visit, e.g. "Shopno"
+// transaction_groups — one shop visit, e.g. "Shopno"
 id     integer pk
 title  text not null
 
-// transactions gets (Phase 3):
+// transactions also has:
 group_id  integer references transaction_groups(id)  // null for normal entries; index on (group_id)
 ```
 
@@ -63,12 +63,12 @@ Enforced in the shared Zod schema and again in the API. The database repeats the
 - `transfer`: `to_account_id` is required and differs from `account_id`; `category_id` is null.
 - **Transfers are never income or spending.** They only move money between accounts.
 
-## Group expense (Phase 3)
+## Group expense
 
 A group is one shop visit with several items ("Shopno": rice, oil, shampoo). See `decisions/0006-group-expense.md`.
 
 - Each item is a normal `expense` row with `group_id` set; its note is the item name. Items can have different categories.
-- All items in a group share one date and one account (one payment). The API enforces this.
+- All items in a group share one date and one account (one payment). The API enforces this: single items can't be edited or deleted on their own, only through their group.
 - Expenses only: no income or transfers in a group.
 - The group's total is `SUM(amount)` of its items, computed in SQL, never stored.
 - Because items are ordinary expenses, balances, summaries, category totals and filters need no changes.

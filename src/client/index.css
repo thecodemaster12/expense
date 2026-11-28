@@ -129,3 +129,15 @@
     cursor: pointer;
   }
 }
+
+/* Month report (features/export/PrintPage): A4 pages, white paper, colors kept. */
+@page {
+  size: A4;
+  margin: 12mm;
+}
+@media print {
+  body {
+    background: var(--color-surface);
+    print-color-adjust: exact;
+  }
+}

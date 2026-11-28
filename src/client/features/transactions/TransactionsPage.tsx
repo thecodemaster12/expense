@@ -2,7 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { dayLabel, monthLabel, monthOf, todayDhaka } from '../../../shared/date.ts'
-import type { Transaction, TransactionQuery, TransactionType } from '../../../shared/schemas/transaction.ts'
+import type { GroupInfo, Transaction, TransactionQuery, TransactionType } from '../../../shared/schemas/transaction.ts'
 import * as api from '../../lib/api.ts'
 import { accountsQuery, categoriesQuery, invalidateMoney } from '../../lib/queries.ts'
 import { Button } from '../../ui/Button.tsx'
@@ -12,7 +12,8 @@ import { Select } from '../../ui/Input.tsx'
 import { MonthSwitcher } from '../../ui/MonthSwitcher.tsx'
 import { SegmentedControl } from '../../ui/SegmentedControl.tsx'
 import { useToast } from '../../ui/toast-context.ts'
-import { describe, groupByDay, readFilters, writeFilters } from './list.ts'
+import { GroupRow } from './GroupRow.tsx'
+import { describe, foldGroups, groupByDay, readFilters, writeFilters } from './list.ts'
 import { TransactionRow } from './TransactionRow.tsx'
 
 const typeOptions: { value: TransactionType | 'all'; label: string }[] = [
@@ -50,6 +51,23 @@ export function TransactionsPage() {
     },
     onError: () => toast({ message: "Couldn't delete. Try again." }),
   })
+
+  // Groups start collapsed; long-press a group to delete it with all its items.
+  const [expanded, setExpanded] = useState<Set<number>>(new Set())
+  const toggle = (id: number) => setExpanded((open) => new Set(open.has(id) ? [...open].filter((x) => x !== id) : [...open, id]))
+  type GroupToDelete = { id: number; title: string; count: number }
+  const [deletingGroup, setDeletingGroup] = useState<GroupToDelete | null>(null)
+  const removeGroup = useMutation({
+    mutationFn: (g: GroupToDelete) => api.deleteGroup(g.id),
+    onSuccess: (_, g) => {
+      setDeletingGroup(null)
+      void invalidateMoney(queryClient)
+      toast({ message: `Deleted ${g.title}` })
+    },
+    onError: () => toast({ message: "Couldn't delete. Try again." }),
+  })
+  const groups = Object.assign({}, ...(list.data?.pages.map((p) => p.groups) ?? [])) as Record<number, GroupInfo>
+  const category = (id: number | null) => categories.data?.find((c) => c.id === id)
 
   const accountName = (id: number | null) => accounts.data?.find((a) => a.id === id)?.name ?? ''
   const categoryOptions = (categories.data ?? []).filter((c) => !filters.type || c.kind === filters.type)
@@ -122,16 +140,32 @@ export function TransactionsPage() {
                 )}
               </div>
               <ul className="divide-y divide-border overflow-hidden rounded-card border border-border bg-surface shadow-card">
-                {group.items.map((t) => (
-                  <TransactionRow
-                    key={t.id}
-                    t={t}
-                    category={categories.data?.find((c) => c.id === t.categoryId)}
-                    accountName={accountName}
-                    onOpen={() => navigate(`/transactions/${t.id}/edit`)}
-                    onLongPress={() => setDeleting(t)}
-                  />
-                ))}
+                {foldGroups(group.items).map((row) =>
+                  row.kind === 'single' ? (
+                    <TransactionRow
+                      key={row.t.id}
+                      t={row.t}
+                      category={category(row.t.categoryId)}
+                      accountName={accountName}
+                      onOpen={() => navigate(`/transactions/${row.t.id}/edit`)}
+                      onLongPress={() => setDeleting(row.t)}
+                    />
+                  ) : (
+                    <GroupRow
+                      key={`g${row.groupId}-${row.items[0].id}`}
+                      info={groups[row.groupId]}
+                      items={row.items}
+                      expanded={expanded.has(row.groupId)}
+                      category={category}
+                      accountName={accountName}
+                      onToggle={() => toggle(row.groupId)}
+                      onOpen={() => navigate(`/groups/${row.groupId}/edit`)}
+                      onLongPress={() =>
+                        setDeletingGroup({ id: row.groupId, title: groups[row.groupId]?.title ?? 'group', count: groups[row.groupId]?.count ?? row.items.length })
+                      }
+                    />
+                  ),
+                )}
               </ul>
             </section>
           ))}
@@ -151,6 +185,14 @@ export function TransactionsPage() {
         busy={remove.isPending}
         onConfirm={() => deleting && remove.mutate(deleting)}
         onCancel={() => setDeleting(null)}
+      />
+      <ConfirmDialog
+        open={!!deletingGroup}
+        title={deletingGroup ? `Delete ${deletingGroup.title} and its ${deletingGroup.count} items?` : ''}
+        confirmLabel="Delete"
+        busy={removeGroup.isPending}
+        onConfirm={() => deletingGroup && removeGroup.mutate(deletingGroup)}
+        onCancel={() => setDeletingGroup(null)}
       />
     </div>
   )

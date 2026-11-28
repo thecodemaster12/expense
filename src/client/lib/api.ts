@@ -2,6 +2,7 @@
 // Responses are trusted as typed: our own API, shared schemas, inputs validated on the server.
 import type { Account, AccountInput, AccountPatch } from '../../shared/schemas/account.ts'
 import type { Category, CategoryInput, CategoryPatch } from '../../shared/schemas/category.ts'
+import type { Group, GroupInput } from '../../shared/schemas/group.ts'
 import type { Me } from '../../shared/schemas/me.ts'
 import type { MonthTotals, Summary } from '../../shared/schemas/summary.ts'
 import type { NewTransaction, Transaction, TransactionPage, TransactionQuery } from '../../shared/schemas/transaction.ts'
@@ -53,6 +54,11 @@ export const getTransaction = (id: number) => request<Transaction>('GET', `/tran
 export const createTransaction = (input: NewTransaction) => request<Transaction>('POST', '/transactions', input)
 export const updateTransaction = (id: number, input: NewTransaction) => request<Transaction>('PATCH', `/transactions/${id}`, input)
 export const deleteTransaction = (id: number) => request<void>('DELETE', `/transactions/${id}`)
+
+export const getGroup = (id: number) => request<Group>('GET', `/groups/${id}`)
+export const createGroup = (input: GroupInput) => request<Group>('POST', '/groups', input)
+export const updateGroup = (id: number, input: GroupInput) => request<Group>('PATCH', `/groups/${id}`, input)
+export const deleteGroup = (id: number) => request<void>('DELETE', `/groups/${id}`)
 
 export const getSummary = (month: string) => request<Summary>('GET', `/summary${query({ month })}`)
 export const getMonthTotals = (from: string, to: string) => request<MonthTotals[]>('GET', `/summary/months${query({ from, to })}`)

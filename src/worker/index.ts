@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { accountsRoute } from './features/accounts/accounts.route.ts'
 import { categoriesRoute } from './features/categories/categories.route.ts'
+import { groupsRoute } from './features/groups/groups.route.ts'
 import { meRoute } from './features/me/me.route.ts'
 import { summaryRoute } from './features/summary/summary.route.ts'
 import { transactionsRoute } from './features/transactions/transactions.route.ts'
@@ -12,6 +13,7 @@ app.get('/health', (c) => c.json({ ok: true }))
 app.route('/me', meRoute)
 app.route('/accounts', accountsRoute)
 app.route('/categories', categoriesRoute)
+app.route('/groups', groupsRoute)
 app.route('/summary', summaryRoute)
 app.route('/transactions', transactionsRoute)
 

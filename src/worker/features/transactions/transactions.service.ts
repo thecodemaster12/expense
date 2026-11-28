@@ -1,9 +1,9 @@
 // SQL for transactions. No HTTP here (docs/architecture.md).
-import { and, desc, eq, gte, inArray, lt, or, type SQL } from 'drizzle-orm'
+import { and, count, desc, eq, gte, inArray, lt, or, sum, type SQL } from 'drizzle-orm'
 import { addMonths } from '../../../shared/date.ts'
-import type { Transaction, TransactionInput, TransactionPage, TransactionQuery } from '../../../shared/schemas/transaction.ts'
+import type { GroupInfo, Transaction, TransactionInput, TransactionPage, TransactionQuery } from '../../../shared/schemas/transaction.ts'
 import type { Db } from '../../db/index.ts'
-import { accounts, categories, transactions } from '../../db/schema.ts'
+import { accounts, categories, transactionGroups, transactions } from '../../db/schema.ts'
 import { HttpError, notFound } from '../../lib/http.ts'
 
 export const PAGE_SIZE = 50
@@ -36,7 +36,27 @@ export async function listTransactions(db: Db, q: TransactionQuery): Promise<Tra
 
   const items = rows.slice(0, PAGE_SIZE).map(toTransaction)
   const last = items.at(-1)
-  return { items, nextCursor: rows.length > PAGE_SIZE && last ? `${last.date}_${last.id}` : null }
+  const groupIds = [...new Set(items.flatMap((t) => (t.groupId ? [t.groupId] : [])))]
+  return { items, nextCursor: rows.length > PAGE_SIZE && last ? `${last.date}_${last.id}` : null, groups: await groupInfo(db, groupIds) }
+}
+
+/** Title, full total and item count of each group (group_id index), so the list can draw collapsible rows. */
+async function groupInfo(db: Db, ids: number[]): Promise<Record<number, GroupInfo>> {
+  if (ids.length === 0) return {}
+  const rows = await db
+    .select({ id: transactionGroups.id, title: transactionGroups.title, total: sum(transactions.amount).mapWith(Number), count: count() })
+    .from(transactions)
+    .innerJoin(transactionGroups, eq(transactionGroups.id, transactions.groupId))
+    .where(inArray(transactions.groupId, ids))
+    .groupBy(transactionGroups.id)
+  return Object.fromEntries(rows.map(({ id, ...info }) => [id, info]))
+}
+
+/** Group items change only through their group, so a group never ends up with mixed dates or accounts. */
+async function assertNotGroupItem(db: Db, id: number) {
+  const row = await db.query.transactions.findFirst({ where: eq(transactions.id, id), columns: { groupId: true } })
+  if (!row) notFound('Transaction')
+  if (row?.groupId) throw new HttpError(400, 'validation', { form: 'This item is part of a group. Edit the group instead.' })
 }
 
 export async function getTransaction(db: Db, id: number): Promise<Transaction> {
@@ -70,6 +90,7 @@ export async function createTransaction(db: Db, t: TransactionInput): Promise<Tr
 
 /** Edits replace the whole transaction (same schema as create); createdAt stays. */
 export async function updateTransaction(db: Db, id: number, t: TransactionInput): Promise<Transaction> {
+  await assertNotGroupItem(db, id)
   await checkReferences(db, t)
   const [row] = await db
     .update(transactions)
@@ -80,6 +101,7 @@ export async function updateTransaction(db: Db, id: number, t: TransactionInput)
 }
 
 export async function deleteTransaction(db: Db, id: number): Promise<void> {
+  await assertNotGroupItem(db, id)
   const [row] = await db.delete(transactions).where(eq(transactions.id, id)).returning({ id: transactions.id })
   if (!row) notFound('Transaction')
 }

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
+import { Download } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
-import { addMonths, monthOf, todayDhaka } from '../../../shared/date.ts'
+import { addMonths, monthLabel, monthOf, todayDhaka } from '../../../shared/date.ts'
 import { month as monthSchema } from '../../../shared/schemas/common.ts'
 import { accountsQuery, categoriesQuery, monthTotalsQuery, summaryQuery } from '../../lib/queries.ts'
 import { AccountCard } from '../../ui/AccountCard.tsx'
@@ -25,7 +26,17 @@ export function DashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-headline-sm lg:text-headline">Dashboard</h1>
-        <MonthSwitcher month={month} onChange={setMonth} />
+        <div className="flex items-center gap-1">
+          <MonthSwitcher month={month} onChange={setMonth} />
+          <Link
+            to={`/export?month=${month}`}
+            aria-label={`Export ${monthLabel(month)}`}
+            title="Export this month (Excel / PDF)"
+            className="grid size-10 place-items-center rounded-full text-secondary hover:bg-surface-muted"
+          >
+            <Download size={20} aria-hidden />
+          </Link>
+        </div>
       </div>
 
       {/* one sideways-scrolling row at every size, so more accounts never push the page down */}

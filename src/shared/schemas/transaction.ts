@@ -40,6 +40,10 @@ export type TransactionType = z.infer<typeof transactionType>
 export type TransactionInput = z.infer<typeof transactionInput>
 /** What a form sends (defaults like toAccountId: null may be left out). */
 export type NewTransaction = z.input<typeof transactionInput>
-export type Transaction = TransactionInput & { id: number; createdAt: string }
+/** `groupId` is set for items of a group expense (schemas/group.ts); null otherwise. */
+export type Transaction = TransactionInput & { id: number; createdAt: string; groupId: number | null }
 export type TransactionQuery = z.infer<typeof transactionQuery>
-export type TransactionPage = { items: Transaction[]; nextCursor: string | null }
+/** Title, full total and item count of a group, so the list can draw its collapsible row. */
+export type GroupInfo = { title: string; total: number; count: number }
+/** `groups` covers every group with an item on this page, keyed by id. */
+export type TransactionPage = { items: Transaction[]; nextCursor: string | null; groups: Record<number, GroupInfo> }
