@@ -1,3 +1,4 @@
+import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 import app from './index.ts'
 
@@ -9,7 +10,7 @@ describe('api', () => {
   })
 
   it('unknown route returns 404', async () => {
-    const res = await app.request('/api/nope')
+    const res = await app.request('/api/nope', {}, env)
     expect(res.status).toBe(404)
   })
 })

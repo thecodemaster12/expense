@@ -13,7 +13,7 @@ const initials = (name: string) =>
 
 /**
  * Top-right avatar; tap for name, email and Sign out.
- * Placeholder data until Cloudflare Access (Phase 3); Sign out then points to /cdn-cgi/access/logout.
+ * Name and email come from the Access login (/api/me); locally, the fake user from .dev.vars.
  */
 export function ProfileMenu() {
   const me = useQuery(meQuery)
@@ -52,15 +52,13 @@ export function ProfileMenu() {
         <div className="absolute right-0 z-30 mt-2 w-64 rounded-card border border-border bg-surface p-4 shadow-pop">
           <p className="truncate text-label font-semibold">{me.data.name}</p>
           <p className="truncate text-body-sm text-muted">{me.data.email}</p>
-          <button
-            type="button"
-            disabled
-            title="Sign out works once Cloudflare Access is set up (Phase 3)"
-            className="mt-3 flex h-10 w-full items-center gap-2 rounded-input px-2 text-label text-secondary disabled:opacity-50"
+          {/* Ends the Cloudflare Access session; the next visit asks for a new email code. */}
+          <a
+            href="/cdn-cgi/access/logout"
+            className="mt-3 flex h-10 w-full items-center gap-2 rounded-input px-2 text-label text-secondary hover:bg-surface-muted"
           >
             <LogOut size={16} aria-hidden /> Sign out
-            <span className="ml-auto text-body-sm text-muted">Phase 3</span>
-          </button>
+          </a>
         </div>
       )}
     </div>

@@ -18,10 +18,18 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
       method,
       headers: body === undefined ? undefined : { 'content-type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
+      // Cloudflare Access answers an expired login with a redirect to its sign-in page; catch it instead of following.
+      redirect: 'manual',
     })
   } catch {
     throw new ApiError(0, 'No connection. Check your internet and try again.')
   }
+  if (res.type === 'opaqueredirect') {
+    // Reloading the page shows the Access sign-in; after signing in, the app opens again.
+    window.location.reload()
+    throw new ApiError(401, 'Signed out. Opening sign-in…')
+  }
+  if (res.status === 401) throw new ApiError(401, 'This email is not allowed. Sign out and use an allowed email.')
   if (res.status === 204) return undefined as T
   const data: unknown = await res.json().catch(() => null)
   if (!res.ok) {

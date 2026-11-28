@@ -29,7 +29,7 @@ Screens get data **only** through `src/client/lib/api.ts`, which returns dummy d
 Goal: real data, deployed to `shompod.<you>.workers.dev`.
 
 - [ ] Cloudflare account + `wrangler login` + create D1 (`docs/cloudflare.md`)
-- [ ] Hono Worker serving `/api/*` and the built SPA
+- [x] Hono Worker serving `/api/*` and the built SPA
 - [x] Drizzle schema, first migration, seed script
 - [x] Transactions API (CRUD, filters, paging) with Zod validation + tests for transfer rules
 - [x] Accounts + categories API, balance in SQL + tests for the balance formula
@@ -42,9 +42,9 @@ Goal: real data, deployed to `shompod.<you>.workers.dev`.
 - [x] Group expense: `transaction_groups` table + `transactions.group_id`; Add screen "Group" switch (title, account, date, item rows with own category); collapsible group rows in Transactions; edit/delete group (`decisions/0006-group-expense.md`)
 - [x] Month export (one month per file): Export button → pick month + year (same picker as the month switcher) → Excel (`.xlsx`, formatted, library lazy-loaded) and PDF (print-ready page + browser "Save as PDF"); summary, categories, all entries by day with groups
 - [ ] Cloudflare Access login wall: only allow-listed emails, email one-time code, 30-day session; Access on `workers.dev` + preview URLs off (`docs/cloudflare.md`, `decisions/0005-auth.md`)
-- [ ] Worker verifies the Access token (signature, app audience, email in `ALLOWED_EMAILS`); skipped in local dev
-- [ ] Security headers (CSP, no framing, no sniffing)
-- [ ] Real profile: `GET /api/me` reads the Access email; Sign out goes to `/cdn-cgi/access/logout`
+- [x] Worker verifies the Access token (signature, app audience, email in `ALLOWED_EMAILS`); skipped in local dev
+- [x] Security headers (CSP, no framing, no sniffing)
+- [x] Real profile: `GET /api/me` reads the Access email; Sign out goes to `/cdn-cgi/access/logout`
 - [ ] PWA: manifest, icons, install, offline shell
 - [ ] CSV import with preview (parser tests) and CSV export
 - [ ] Dark mode from the same tokens

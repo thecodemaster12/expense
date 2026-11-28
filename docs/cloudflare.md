@@ -67,12 +67,22 @@ Nobody reaches the app or the API without signing in. There is no sign-up page: 
    npx wrangler secret put ACCESS_TEAM_DOMAIN   # https://<team>.cloudflareaccess.com
    npx wrangler secret put ACCESS_AUD           # the AUD tag from step 6
    npx wrangler secret put ALLOWED_EMAILS       # your email; comma-separate to add more later
+   npx wrangler secret put DISPLAY_NAMES        # optional greeting names: you@example.com=Shihab
    ```
 9. Open the app URL in a private window. You should see the Cloudflare sign-in page, and `/api/health` without signing in must not return data.
 
+### Managing who can sign in
+
+To add or remove a person, change the email in **both** places:
+
+1. Zero Trust → Access → Applications → Shompod → Policies → edit the Allow policy's email list.
+2. `npx wrangler secret put ALLOWED_EMAILS` with the full new list (comma-separated). It takes effect immediately; no deploy needed.
+
+Removing someone from the Access policy ends their access at their next sign-in; removing them from `ALLOWED_EMAILS` blocks the API right away.
+
 ### What the Worker checks
 
-Every `/api/*` request must carry a `Cf-Access-Jwt-Assertion` token. The Worker verifies its signature with the team's public keys, checks the audience is this app, and checks the email is in `ALLOWED_EMAILS`. Anything else gets `401`. So even if Access were misconfigured, the API stays closed. In local dev (`npm run dev`) the check is skipped and you are a fake local user.
+Every `/api/*` request must carry a `Cf-Access-Jwt-Assertion` token. The Worker verifies its signature with the team's public keys, checks the audience is this app, and checks the email is in `ALLOWED_EMAILS`. Anything else gets `401`. So even if Access were misconfigured, the API stays closed. In local dev the check is skipped only because `.dev.vars` sets `DEV_AUTH_BYPASS=1` (copy `.dev.vars.example`; `.dev.vars` is gitignored and never deployed). If any production setting is missing, every API call gets `401`: it fails closed. If the 30-day login expires while the app is open, the app reloads into the sign-in page.
 
 ## Backups
 

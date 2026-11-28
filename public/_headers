@@ -1,0 +1,11 @@
+# Security headers for the app pages and static files (Workers static assets).
+# API responses get theirs in src/worker/index.ts: _headers doesn't apply to Worker responses.
+# style-src 'unsafe-inline': React style props and the chart library set inline styles.
+# font-src data: Vite inlines the smallest font files as data: URLs.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Strict-Transport-Security: max-age=31536000

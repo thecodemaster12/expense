@@ -1,0 +1,11 @@
+# Copy to .dev.vars for local dev (gitignored, never deployed).
+# Skips the Cloudflare Access check on your laptop; you act as a fake local user.
+DEV_AUTH_BYPASS=1
+# Greeting name for the fake local user
+DISPLAY_NAMES=you@shompod.local=Shihab
+
+# Production values are set with `npx wrangler secret put <NAME>` (docs/cloudflare.md):
+# ACCESS_TEAM_DOMAIN=https://<team>.cloudflareaccess.com
+# ACCESS_AUD=<the Access application's AUD tag>
+# ALLOWED_EMAILS=you@example.com
+# DISPLAY_NAMES=you@example.com=YourName   (optional, greeting names)

@@ -11,7 +11,8 @@ export default defineConfig({
         plugins: [
           cloudflareTest(async () => ({
             wrangler: { configPath: './wrangler.jsonc' },
-            miniflare: { bindings: { TEST_MIGRATIONS: await readD1Migrations('migrations') } },
+            // DEV_AUTH_BYPASS: tests act as the local user; auth.test.ts passes its own env to test the real check
+            miniflare: { bindings: { TEST_MIGRATIONS: await readD1Migrations('migrations'), DEV_AUTH_BYPASS: '1' } },
           })),
         ],
         test: {
