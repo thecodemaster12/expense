@@ -12,8 +12,9 @@ import { Select } from '../../ui/Input.tsx'
 import { MonthSwitcher } from '../../ui/MonthSwitcher.tsx'
 import { SegmentedControl } from '../../ui/SegmentedControl.tsx'
 import { useToast } from '../../ui/toast-context.ts'
+import { BalanceCard } from './BalanceCard.tsx'
 import { GroupRow } from './GroupRow.tsx'
-import { describe, foldGroups, groupByDay, readFilters, writeFilters } from './list.ts'
+import { balanceAccount, describe, foldGroups, groupByDay, readFilters, writeFilters } from './list.ts'
 import { TransactionRow } from './TransactionRow.tsx'
 
 const typeOptions: { value: TransactionType | 'all'; label: string }[] = [
@@ -72,6 +73,7 @@ export function TransactionsPage() {
   const accountName = (id: number | null) => accounts.data?.find((a) => a.id === id)?.name ?? ''
   const categoryOptions = (categories.data ?? []).filter((c) => !filters.type || c.kind === filters.type)
   const items = list.data?.pages.flatMap((p) => p.items) ?? []
+  const left = balanceAccount(accounts.data, filters.accountId)
 
   function setType(value: TransactionType | 'all') {
     const type = value === 'all' ? undefined : value
@@ -86,6 +88,7 @@ export function TransactionsPage() {
         <h1 className="text-headline-sm lg:text-headline">Transactions</h1>
         <MonthSwitcher month={filters.month} onChange={(month) => update({ month })} />
       </div>
+      {left && <BalanceCard account={left} />}
 
       <div className="mt-4 space-y-2">
         <SegmentedControl label="Type" options={typeOptions} value={filters.type ?? 'all'} onChange={setType} />

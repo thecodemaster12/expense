@@ -61,3 +61,10 @@ export function writeFilters(q: TransactionQuery): URLSearchParams {
   if (q.type) params.set('type', q.type)
   return params
 }
+
+/** Account for the "left" card: the filtered one, else the one named Cash, else the first with the cash icon. */
+export function balanceAccount(accounts: Account[] = [], accountId?: number): Account | undefined {
+  if (accountId) return accounts.find((a) => a.id === accountId)
+  const open = accounts.filter((a) => !a.archived)
+  return open.find((a) => a.name.trim().toLowerCase() === 'cash') ?? open.find((a) => a.icon === 'cash')
+}

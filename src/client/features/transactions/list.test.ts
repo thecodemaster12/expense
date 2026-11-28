@@ -1,6 +1,7 @@
 import { describe as group, expect, it } from 'vitest'
+import type { Account } from '../../../shared/schemas/account.ts'
 import type { Transaction } from '../../../shared/schemas/transaction.ts'
-import { describe, foldGroups, groupByDay, readFilters, writeFilters } from './list.ts'
+import { balanceAccount, describe, foldGroups, groupByDay, readFilters, writeFilters } from './list.ts'
 
 let nextId = 1
 const tx = (date: string, type: Transaction['type'], amount: number): Transaction =>
@@ -57,5 +58,22 @@ group('URL filters', () => {
 
   it('falls back on junk instead of crashing', () => {
     expect(readFilters(new URLSearchParams('month=nope&account=abc'), '2026-10')).toEqual({ month: '2026-10' })
+  })
+})
+
+group('balanceAccount', () => {
+  const acc = (id: number, name: string, icon: Account['icon'], archived = false): Account =>
+    ({ id, name, icon, archived, color: 'teal', openingBalance: 0, sortOrder: id, balance: id * 100 }) as Account
+  const bank = acc(1, 'Bank', 'bank')
+  const wallet = acc(2, 'Pocket', 'cash')
+  const cash = acc(3, ' cash ', 'wallet')
+
+  it('picks the filtered account first', () => expect(balanceAccount([bank, cash], 1)).toBe(bank))
+  it('prefers the account named Cash, ignoring case', () => expect(balanceAccount([bank, wallet, cash])).toBe(cash))
+  it('falls back to the cash icon', () => expect(balanceAccount([bank, wallet])).toBe(wallet))
+  it('skips archived accounts', () => expect(balanceAccount([bank, acc(4, 'Cash', 'cash', true)])).toBeUndefined())
+  it('shows nothing without a cash account or data', () => {
+    expect(balanceAccount([bank])).toBeUndefined()
+    expect(balanceAccount(undefined)).toBeUndefined()
   })
 })
