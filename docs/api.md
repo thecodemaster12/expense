@@ -30,7 +30,7 @@ An unknown id returns `404 { "error": "Transaction not found" }`; an unknown pat
 | PATCH | `/api/groups/:id` | Phase 3. Replace title, date, account and items (same body as create) |
 | DELETE | `/api/groups/:id` | Phase 3. Delete the group and its items in one batch |
 | GET | `/api/summary?month=YYYY-MM` | `{ income, spent, saved, savingsRate, byCategory: [{ category, amount, share }] }` |
-| GET | `/api/summary/months?from=YYYY-MM&to=YYYY-MM` | Per-month `{ month, income, spent, saved }` |
+| GET | `/api/summary/months?from=YYYY-MM&to=YYYY-MM` | Per-month `{ month, income, spent, saved }`, every month in the range (empty ones as 0). At most 24 months per request. |
 | GET | `/api/export.csv` | Export all transactions |
 | POST | `/api/import` | Import Google Sheet CSV (`?dryRun=1` returns a preview) |
 
