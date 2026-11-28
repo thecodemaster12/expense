@@ -68,12 +68,16 @@ export function DashboardPage() {
           {summary.data && categories.data ? (
             <CategoryBreakdown summary={summary.data} categories={categories.data} month={month} />
           ) : (
-            <p className="text-muted">Loading…</p>
+            !summary.isError && <p className="text-muted">Loading…</p>
           )}
         </div>
       </div>
 
-      {totals.data ? <MonthsChart totals={totals.data} /> : <p className="text-muted">Loading…</p>}
+      {totals.data ? (
+        <MonthsChart totals={totals.data} />
+      ) : (
+        <p className="text-muted">{totals.isError ? "Couldn't load the chart. Check your connection." : 'Loading…'}</p>
+      )}
     </div>
   )
 }

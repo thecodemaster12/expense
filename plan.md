@@ -45,7 +45,7 @@ Goal: real data, deployed to `shompod.<you>.workers.dev`.
 - [x] Worker verifies the Access token (signature, app audience, email in `ALLOWED_EMAILS`); skipped in local dev
 - [x] Security headers (CSP, no framing, no sniffing)
 - [x] Real profile: `GET /api/me` reads the Access email; Sign out goes to `/cdn-cgi/access/logout`
-- [ ] PWA: manifest, icons, install, offline shell
+- [x] PWA: manifest, icons, install, offline shell
 - [x] CSV import with preview (parser tests) and CSV export
 - [ ] Dark mode from the same tokens
 

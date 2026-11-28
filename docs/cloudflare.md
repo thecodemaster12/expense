@@ -84,6 +84,12 @@ Removing someone from the Access policy ends their access at their next sign-in;
 
 Every `/api/*` request must carry a `Cf-Access-Jwt-Assertion` token. The Worker verifies its signature with the team's public keys, checks the audience is this app, and checks the email is in `ALLOWED_EMAILS`. Anything else gets `401`. So even if Access were misconfigured, the API stays closed. In local dev the check is skipped only because `.dev.vars` sets `DEV_AUTH_BYPASS=1` (copy `.dev.vars.example`; `.dev.vars` is gitignored and never deployed). If any production setting is missing, every API call gets `401`: it fails closed. If the 30-day login expires while the app is open, the app reloads into the sign-in page.
 
+## Installing on your phone (PWA)
+
+Open the app URL in Chrome (Android) or Safari (iPhone), sign in, then Settings → App → **Install app** (Android) or Share → **Add to Home Screen** (iPhone). The service worker (`public/sw.js`) caches only the app shell, never `/api`, so it opens offline but your data needs the internet.
+
+If the install icon or name doesn't show up behind Access, add a second Access policy to the application: Action **Bypass**, Include **Everyone**, for the paths `/manifest.webmanifest` and `/icons/*` (they contain no data).
+
 ## Backups
 
 D1 has Time Travel (point-in-time restore for the last 7 days on Free). For your own copy, use the app's CSV export now and then.

@@ -14,6 +14,8 @@ import { EditPage } from './features/transactions/EditPage.tsx'
 import { GroupEditPage } from './features/transactions/GroupEditPage.tsx'
 import { TransactionsPage } from './features/transactions/TransactionsPage.tsx'
 import { AppShell } from './layout/AppShell.tsx'
+import { ApiError } from './lib/api.ts'
+import { setupInstall } from './lib/install.ts'
 import { ToastProvider } from './ui/ToastProvider.tsx'
 
 const router = createBrowserRouter([
@@ -38,8 +40,17 @@ const router = createBrowserRouter([
 
 // No polling: free-tier limits (docs/architecture.md). Data refreshes after our own writes.
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { refetchOnWindowFocus: false, staleTime: 60_000 } },
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+      staleTime: 60_000,
+      // Offline (status 0) or a 4xx won't fix itself by retrying; data reloads when the connection is back.
+      retry: (failures, error) => !(error instanceof ApiError && (error.status === 0 || error.status < 500)) && failures < 2,
+    },
+  },
 })
+
+setupInstall()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

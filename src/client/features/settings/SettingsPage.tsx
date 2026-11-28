@@ -1,8 +1,9 @@
-import { ChevronRight, Download, FileDown, Upload } from 'lucide-react'
+import { ChevronRight, Download, FileDown, Smartphone, Upload } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { todayDhaka } from '../../../shared/date.ts'
 import * as api from '../../lib/api.ts'
+import { useInstall } from '../../lib/install.ts'
 import { Button } from '../../ui/Button.tsx'
 import { useToast } from '../../ui/toast-context.ts'
 import { CategoryManager } from './CategoryManager.tsx'
@@ -10,6 +11,7 @@ import { CategoryManager } from './CategoryManager.tsx'
 export function SettingsPage() {
   const toast = useToast()
   const [exporting, setExporting] = useState(false)
+  const app = useInstall()
 
   async function exportAll() {
     setExporting(true)
@@ -60,6 +62,26 @@ export function SettingsPage() {
             <Download size={16} aria-hidden /> {exporting ? 'Exporting…' : 'Export CSV'}
           </Button>
         </div>
+      </section>
+
+      <section className="rounded-card border border-border bg-surface p-4 shadow-card">
+        <h2 className="flex items-center gap-2 text-title">
+          <Smartphone size={18} aria-hidden className="text-primary" /> App
+        </h2>
+        {app.state === 'installed' ? (
+          <p className="mt-1 text-body-sm text-muted">Installed. Shompod opens from your home screen, even without internet (your data loads when you're back online).</p>
+        ) : app.state === 'available' ? (
+          <>
+            <p className="mt-1 text-body-sm text-muted">Add Shompod to your home screen: it opens like an app, full screen and fast.</p>
+            <Button className="mt-3 w-full" onClick={() => void app.install()}>
+              Install app
+            </Button>
+          </>
+        ) : app.state === 'ios' ? (
+          <p className="mt-1 text-body-sm text-muted">On iPhone: tap Share in Safari, then "Add to Home Screen".</p>
+        ) : (
+          <p className="mt-1 text-body-sm text-muted">To install, open Shompod in Chrome (Android) or Safari (iPhone) and use "Add to Home screen".</p>
+        )}
       </section>
 
       <p className="text-center font-mono text-mono-label text-muted">Shompod v{__APP_VERSION__}</p>

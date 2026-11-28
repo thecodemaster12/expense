@@ -95,3 +95,7 @@ Feature-based on both sides. See `decisions/0002-feature-folders.md`.
 - Workers: 100k requests/day, 10 ms CPU per request. Keep handlers light.
 - D1: 5M rows read/day, 100k rows written/day, 5 GB. Limits reset at 00:00 UTC.
 - So: aggregate in SQL, index `transactions(date)`, `(account_id)` and `(to_account_id)`, never poll, and don't query `transactions` without a date range.
+
+## Offline shell (PWA)
+
+`public/sw.js` is a small hand-written service worker, registered only in production builds (`src/client/lib/install.ts`). Pages are network-first (a new deploy and the Access login always win), `/assets/*` and `/icons/*` are cache-first (hashed names), and `/api/*` and `/cdn-cgi/*` are never touched. Offline, the app opens and each screen says it couldn't load; React Query refetches when the connection is back.
