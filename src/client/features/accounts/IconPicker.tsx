@@ -16,7 +16,7 @@ export function IconPicker({ value, onChange }: { value: AccountIcon; onChange: 
             aria-label={icon}
             onClick={() => onChange(icon)}
             className={`grid size-10 place-items-center rounded-input border ${
-              selected ? 'border-primary bg-primary text-white' : 'border-border bg-surface text-secondary hover:bg-surface-muted'
+              selected ? 'border-primary bg-primary text-on-primary' : 'border-border bg-surface text-secondary hover:bg-surface-muted'
             }`}
           >
             <Icon size={18} aria-hidden />

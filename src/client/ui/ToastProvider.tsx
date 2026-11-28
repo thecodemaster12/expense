@@ -19,7 +19,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div role="status" className="pointer-events-none fixed inset-x-0 bottom-24 z-20 flex justify-center px-4 lg:bottom-6">
         {toast && (
-          <div className="pointer-events-auto flex items-center gap-4 rounded-card bg-secondary px-4 py-3 text-body text-white shadow-pop">
+          <div className="pointer-events-auto flex items-center gap-4 rounded-card bg-toast px-4 py-3 text-body text-white shadow-pop">
             <span>{toast.message}</span>
             {toast.action && (
               <button

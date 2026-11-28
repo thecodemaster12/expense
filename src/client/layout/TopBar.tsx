@@ -19,7 +19,7 @@ export function TopBar() {
       <div className="flex shrink-0 items-center gap-3">
         <Link
           to="/add"
-          className="hidden h-10 items-center gap-2 rounded-input bg-primary px-4 text-label font-semibold text-white hover:bg-primary-hover lg:inline-flex"
+          className="hidden h-10 items-center gap-2 rounded-input bg-primary px-4 text-label font-semibold text-on-primary hover:bg-primary-hover lg:inline-flex"
         >
           <Plus size={18} aria-hidden /> Log Transaction
         </Link>

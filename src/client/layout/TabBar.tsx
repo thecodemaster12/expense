@@ -39,7 +39,7 @@ export function TabBar() {
           <Link
             to="/add"
             aria-label="Add transaction"
-            className="-mt-5 grid size-14 place-items-center rounded-full bg-primary text-white shadow-pop hover:bg-primary-hover"
+            className="-mt-5 grid size-14 place-items-center rounded-full bg-primary text-on-primary shadow-pop hover:bg-primary-hover"
           >
             <Plus size={26} aria-hidden />
           </Link>

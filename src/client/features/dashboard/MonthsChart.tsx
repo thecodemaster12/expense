@@ -6,7 +6,7 @@ import type { MonthTotals } from '../../../shared/schemas/summary.ts'
 // Validated with the dataviz palette checker (all pass; CVD in the floor band → legend + tooltip + table carry identity).
 const series = [
   { key: 'income', label: 'Income', color: 'var(--color-cat-green)' },
-  { key: 'spent', label: 'Spent', color: 'var(--color-expense)' },
+  { key: 'spent', label: 'Spent', color: 'var(--color-expense-strong)' },
   { key: 'saved', label: 'Saved', color: 'var(--color-cat-indigo)' },
 ] as const
 

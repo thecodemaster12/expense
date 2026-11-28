@@ -43,7 +43,7 @@ export function ProfileMenu() {
         aria-haspopup="true"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="grid size-9 place-items-center rounded-full bg-primary text-label font-semibold text-white hover:bg-primary-hover"
+        className="grid size-9 place-items-center rounded-full bg-primary text-label font-semibold text-on-primary hover:bg-primary-hover"
       >
         {initials(me.data.name)}
       </button>

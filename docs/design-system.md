@@ -46,7 +46,13 @@ Palette (categories and accounts). Each category or account **stores** one of th
 | green | `#15803D` on `#DCFCE7` | Salary |
 | orange | `#C2410C` on `#FFEDD5` | — |
 
-Dark mode (Phase 3) redefines the same tokens as CSS variables. Components never use raw hex values.
+Dark mode follows the device setting and redefines the same tokens as CSS variables (bottom of `src/client/index.css`), on screen only, so printed PDFs stay light. Components never use raw hex values.
+
+Dark-mode rules:
+- Text on a brand-colored background uses `text-on-primary` (white in light mode, deep green in dark mode, where the brand green is lighter).
+- Category pills use `text-cat-<name>-text` on `bg-cat-<name>-bg`: the solid color in light mode, a lighter step in dark mode (pill contrast ≥ 8:1).
+- Filled reds (Spent bars, delete buttons) use `expense-strong`; red text uses `expense`.
+- The dark category solids sit in OKLCH lightness 0.48–0.67 and were checked with the dataviz palette validator against the dark surface `#141a21`. Slate and gray are deliberately neutral (they fail the chroma floor by design); the donut always lists names beside colors, which covers the two remaining warnings (green↔gray, orange contrast).
 
 ## Typography
 

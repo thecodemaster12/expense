@@ -59,7 +59,7 @@ export function MonthSwitcher({ month, onChange }: { month: string; onChange: (m
                 }}
                 className={`h-11 rounded-input text-label ${
                   selected
-                    ? 'bg-primary font-semibold text-white'
+                    ? 'bg-primary font-semibold text-on-primary'
                     : `hover:bg-surface-muted ${value === current ? 'border border-primary text-primary' : 'text-secondary'}`
                 }`}
               >

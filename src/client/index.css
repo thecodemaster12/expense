@@ -3,7 +3,7 @@
 @import "tailwindcss";
 
 /* Design tokens — source: docs/design-system.md. Components use these classes, never raw hex.
-   Dark mode (Phase 3) only redefines these variables. */
+   Dark mode (bottom of this file) only redefines these variables. */
 @theme {
   --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
@@ -11,6 +11,7 @@
   /* brand + roles */
   --color-primary: #0d3b2e;
   --color-primary-hover: #08261e;
+  --color-on-primary: #ffffff; /* text/icons on a primary background */
   --color-secondary: #1e2a38;
   --color-focus: #10b981;
 
@@ -18,6 +19,7 @@
   --color-income-soft: #d1fae5;
   --color-expense: #e11d48;
   --color-expense-soft: #ffe4e6;
+  --color-expense-strong: #e11d48; /* filled red: Spent bars, delete buttons (white text on it) */
   --color-transfer: #4f46e5;
   --color-transfer-soft: #eef2ff;
 
@@ -29,6 +31,7 @@
   --color-border-input: #cbd5e1;
   --color-ink: #141c24;
   --color-muted: #64748b;
+  --color-toast: #1e2a38;
 
   /* category palette: text / background (categories store one of these names) */
   --color-cat-indigo: #4338ca;
@@ -51,6 +54,17 @@
   --color-cat-green-bg: #dcfce7;
   --color-cat-orange: #c2410c;
   --color-cat-orange-bg: #ffedd5;
+  /* pill text: the solid color in light mode; a lighter step in dark mode */
+  --color-cat-indigo-text: var(--color-cat-indigo);
+  --color-cat-amber-text: var(--color-cat-amber);
+  --color-cat-slate-text: var(--color-cat-slate);
+  --color-cat-sky-text: var(--color-cat-sky);
+  --color-cat-rose-text: var(--color-cat-rose);
+  --color-cat-teal-text: var(--color-cat-teal);
+  --color-cat-purple-text: var(--color-cat-purple);
+  --color-cat-gray-text: var(--color-cat-gray);
+  --color-cat-green-text: var(--color-cat-green);
+  --color-cat-orange-text: var(--color-cat-orange);
 
   /* type scale */
   --text-display: 2.5rem;
@@ -113,6 +127,9 @@
 }
 
 @layer base {
+  :root {
+    color-scheme: light;
+  }
   body {
     @apply bg-canvas font-sans text-body text-ink antialiased;
   }
@@ -139,5 +156,75 @@
   body {
     background: var(--color-surface);
     print-color-adjust: exact;
+  }
+}
+
+/*
+ * Dark mode: follows the phone/computer setting. Screen only, so printed PDFs stay light.
+ * Contrast checked: ink 14.8:1, muted 6.8:1, primary text 9.8:1, expense text 5.1:1, pills ≥ 8:1.
+ * Category solids validated with the dataviz palette checker on the dark surface (L 0.48–0.67);
+ * slate and gray are deliberately neutral, and the donut always lists names beside the colors.
+ */
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --color-primary: #69d6aa;
+    --color-primary-hover: #8fe6c1;
+    --color-on-primary: #052e22;
+    --color-secondary: #cbd5e1;
+    --color-focus: #34d399;
+
+    --color-income: #4ade80;
+    --color-income-soft: #12301f;
+    --color-expense: #f05465;
+    --color-expense-soft: #3a1419;
+    --color-expense-strong: #d02940;
+    --color-transfer: #8b93f0;
+    --color-transfer-soft: #1f2147;
+
+    --color-canvas: #0b0f14;
+    --color-surface: #141a21;
+    --color-surface-muted: #1c242d;
+    --color-border: #273241;
+    --color-border-input: #4b5a6d;
+    --color-ink: #e6edf3;
+    --color-muted: #94a3b8;
+    --color-toast: #2b3646;
+
+    --color-cat-indigo: #6971e3;
+    --color-cat-indigo-bg: #222545;
+    --color-cat-indigo-text: #b7c3ff;
+    --color-cat-amber: #be8700;
+    --color-cat-amber-bg: #352608;
+    --color-cat-amber-text: #ecc47f;
+    --color-cat-slate: #5d6d83;
+    --color-cat-slate-bg: #252930;
+    --color-cat-slate-text: #bfccdd;
+    --color-cat-sky: #2ea2d0;
+    --color-cat-sky-bg: #102d3a;
+    --color-cat-sky-text: #90d5f7;
+    --color-cat-rose: #d23855;
+    --color-cat-rose-bg: #44191e;
+    --color-cat-rose-text: #ffa5af;
+    --color-cat-teal: #12a195;
+    --color-cat-teal-bg: #0f2f2b;
+    --color-cat-teal-text: #8fdbd1;
+    --color-cat-purple: #8f4ecc;
+    --color-cat-purple-bg: #311f43;
+    --color-cat-purple-text: #dfb4ff;
+    --color-cat-gray: #8f8882;
+    --color-cat-gray-bg: #2a2827;
+    --color-cat-gray-text: #cfc9c5;
+    --color-cat-green: #3eab5e;
+    --color-cat-green-bg: #14301b;
+    --color-cat-green-text: #98dea6;
+    --color-cat-orange: #b13e06;
+    --color-cat-orange-bg: #401e12;
+    --color-cat-orange-text: #ffb193;
+
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-pop: 0 8px 24px -4px rgb(0 0 0 / 0.55), 0 4px 8px -2px rgb(0 0 0 / 0.35);
+    --shadow-sheet: 0 20px 40px -12px rgb(0 0 0 / 0.6);
   }
 }
