@@ -11,14 +11,17 @@
 		"not_found_handling": "single-page-application",
 		"run_worker_first": ["/api/*"]
 	},
-	// No database_id yet: local dev uses a local copy; the real ID is added at first deploy (Phase 2, last step).
+	// database_id is not a secret (Access + the Worker's token check protect the data). Local dev uses a local copy.
 	"d1_databases": [
 		{
 			"binding": "DB",
 			"database_name": "shompod-db",
+			"database_id": "f0a91edf-c77f-440a-9926-22c6623a366c",
 			"migrations_dir": "migrations"
 		}
 	],
+	// Version/preview URLs could reach the Worker outside the Access-protected address.
+	"preview_urls": false,
 	"observability": {
 		"enabled": true
 	},

@@ -26,16 +26,16 @@ Screens get data **only** through `src/client/lib/api.ts`, which returns dummy d
 
 ## Phase 2: Backend
 
-Goal: real data, deployed to `shompod.<you>.workers.dev`.
+Goal: real data, deployed to `shompod.<you>.workers.dev`. Live: https://shompod.thecodemaster26.workers.dev
 
-- [ ] Cloudflare account + `wrangler login` + create D1 (`docs/cloudflare.md`)
+- [x] Cloudflare account + `wrangler login` + create D1 (`docs/cloudflare.md`)
 - [x] Hono Worker serving `/api/*` and the built SPA
 - [x] Drizzle schema, first migration, seed script
 - [x] Transactions API (CRUD, filters, paging) with Zod validation + tests for transfer rules
 - [x] Accounts + categories API, balance in SQL + tests for the balance formula
 - [x] Summary APIs (`/summary`, `/summary/months`) in SQL + tests for summary math
 - [x] Switch `api.ts` from dummy data to real API (no screen changes)
-- [ ] First deploy with remote D1
+- [x] First deploy with remote D1
 
 ## Phase 3: Daily use
 
