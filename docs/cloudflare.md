@@ -52,34 +52,43 @@ Nobody reaches the app or the API without signing in. There is no sign-up page: 
 
 **How signing in works:** open the app URL → Cloudflare's sign-in page → type your email → if it's on the list, a 6-digit code arrives by email → enter it → you stay signed in for 30 days.
 
-**Adding a person later** gives them the same data as you (one shared book): add their email in step 4 below and to `ALLOWED_EMAILS`.
+**Adding a person later** gives them the same data as you (one shared book): add their email to the policy in step 3 below and to `ALLOWED_EMAILS`.
 
 ### Dashboard steps
 
 1. In the dashboard, open **Zero Trust**. The first time, pick a team name and the **Free** plan. It may ask for a card for verification, but the Free plan is not charged. Note the team name: `https://<team>.cloudflareaccess.com`.
-2. Go to **Access → Applications → Add an application → Self-hosted**.
-3. Set the application domain to `shompod.<your-subdomain>.workers.dev`. Session duration: **1 month**.
-4. Add a policy: Action **Allow**, Include **Emails** → your email only.
-5. Login methods: keep **One-time PIN**. (Google login can be added later.)
-6. Save. Copy the application's **Audience (AUD) tag** from its Overview.
-7. In **Workers & Pages → shompod → Settings → Domains & Routes**: turn on **Cloudflare Access** for `workers.dev`, and turn **off Preview URLs** (they could skip the login).
-8. Give the Worker its settings (not secrets, but kept out of the repo):
+2. **Integrations → Identity providers → Add new identity provider → One-time PIN** (email codes).
+3. **Access controls → Policies → Add a policy**: name `Shompod owners`, Action **Allow**, Include **Emails** → your email only. Save.
+4. **Workers & Pages → shompod → Access** tab → **Protect this Worker behind Access** → **All traffic** → Authentication policy `Shompod owners` → session **1 month** → **Apply Access**. (The older "Self-hosted application" flow needs your own domain; this Worker-level switch covers `workers.dev`.)
+5. Copy the **AUD tag**: Zero Trust → **Access controls → Applications** → the shompod entry → **Edit → Additional settings → Application Audience (AUD) Tag**.
+6. Keep `"preview_urls": false` in `wrangler.jsonc` (preview URLs could skip the login).
+7. Give the Worker its settings (not secrets, but kept out of the repo):
    ```bash
    npx wrangler secret put ACCESS_TEAM_DOMAIN   # https://<team>.cloudflareaccess.com
-   npx wrangler secret put ACCESS_AUD           # the AUD tag from step 6
+   npx wrangler secret put ACCESS_AUD           # the AUD tag from step 5
    npx wrangler secret put ALLOWED_EMAILS       # your email; comma-separate to add more later
    npx wrangler secret put DISPLAY_NAMES        # optional greeting names: you@example.com=Shihab
    ```
-9. Open the app URL in a private window. You should see the Cloudflare sign-in page, and `/api/health` without signing in must not return data.
+8. Open the app URL in a private window. Every path, `/api/*` included, must redirect to `https://<team>.cloudflareaccess.com/cdn-cgi/access/login/…`.
 
 ### Managing who can sign in
 
-To add or remove a person, change the email in **both** places:
+There is no sign-up page. You "register" someone by adding their email in **two** places; they then see and edit the same book as you.
 
-1. Zero Trust → Access → Applications → Shompod → Policies → edit the Allow policy's email list.
-2. `npx wrangler secret put ALLOWED_EMAILS` with the full new list (comma-separated). It takes effect immediately; no deploy needed.
+**Add a person**
 
-Removing someone from the Access policy ends their access at their next sign-in; removing them from `ALLOWED_EMAILS` blocks the API right away.
+1. Zero Trust → **Access controls → Policies** → `Shompod owners` → **Edit** → Include → Emails → add their email → **Save**.
+2. Replace the allow list with the full new list (comma-separated, no spaces). The command replaces the old value, so include your own email:
+   ```bash
+   npx wrangler secret put ALLOWED_EMAILS   # you@example.com,partner@example.com
+   ```
+3. Optional greeting name, again the full list:
+   ```bash
+   npx wrangler secret put DISPLAY_NAMES    # you@example.com=Shihab,partner@example.com=Name
+   ```
+4. Send them the app URL. They type their email, get a 6-digit code, and are in. Both changes take effect at once, with no deploy.
+
+**Remove a person**: delete their email from the policy (step 1) and from `ALLOWED_EMAILS` (step 2). Removing it from `ALLOWED_EMAILS` blocks the API at once. To also end their open Access session: Zero Trust → **My Team → Users** → the person → **Revoke session**.
 
 ### What the Worker checks
 
