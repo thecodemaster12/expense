@@ -20,3 +20,7 @@ The second option. Each item is an ordinary `expense` row with `group_id`; the g
 - Balance formula, summary math, category totals and filters stay unchanged.
 - The list API adds group info so the client can collapse items under their group.
 - Creating, editing and deleting a group run as one D1 batch, so a group is never half-saved.
+
+## Discounts (2026-11-29)
+
+A shop discount is typed once on the group form and split over the items by price on save (whole taka, leftovers to the biggest items, each item keeps at least ৳1). Items are stored at what was paid, so category totals and balances match the money that left the account. The discount itself is not stored; editing the group shows the paid prices. No income entry is used, since that would inflate income and savings.

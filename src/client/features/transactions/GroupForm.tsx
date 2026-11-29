@@ -11,7 +11,7 @@ import { Field } from '../../ui/Field.tsx'
 import { Input, Select } from '../../ui/Input.tsx'
 import { DateField } from './DateField.tsx'
 import { categoriesFor } from './form.ts'
-import { addItem, groupTotal, removeItem, toGroupInput, updateItem, type GroupFormState } from './group-form.ts'
+import { addItem, discountError, groupDiscount, groupTotal, removeItem, toGroupInput, updateItem, type GroupFormState } from './group-form.ts'
 
 type Props = {
   accounts: Account[]
@@ -43,11 +43,15 @@ export function GroupForm({ accounts, categories, initial, saving, serverErrors,
     ...categories.filter((c) => c.kind === 'expense' && c.archived && chosen.has(c.id)),
   ]
   const total = groupTotal(form)
+  const discount = groupDiscount(form)
 
   function submit(e: FormEvent) {
     e.preventDefault()
     const result = groupInput.safeParse(toGroupInput(form))
-    if (!result.success) return setClientErrors(fieldErrors(result.error))
+    const discountProblem = discountError(form)
+    if (!result.success || discountProblem) {
+      return setClientErrors({ ...(result.success ? {} : fieldErrors(result.error)), ...(discountProblem ? { discount: discountProblem } : {}) })
+    }
     setClientErrors({})
     onSubmit(result.data)
   }
@@ -146,11 +150,39 @@ export function GroupForm({ accounts, categories, initial, saving, serverErrors,
         </Button>
       </Field>
 
-      <div className="flex items-baseline justify-between border-t border-border pt-4">
-        <span className="text-body text-secondary">
-          Total · {form.items.length} {form.items.length === 1 ? 'item' : 'items'}
-        </span>
-        <span className="font-mono text-money-lg">{formatTaka(total)}</span>
+      <Field label="Discount" error={errors.discount}>
+        <Input
+          aria-label="Discount"
+          aria-invalid={!!errors.discount}
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder="৳0"
+          value={form.discount ? formatTaka(Number(form.discount)) : ''}
+          onChange={(e) => edit(['discount'], (f) => ({ ...f, discount: e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 12) }))}
+          className="w-full font-mono"
+        />
+      </Field>
+
+      <div className="space-y-1 border-t border-border pt-4">
+        {discount > 0 && (
+          <>
+            <div className="flex items-baseline justify-between text-body-sm text-secondary">
+              <span>Items</span>
+              <span className="font-mono">{formatTaka(total)}</span>
+            </div>
+            <div className="flex items-baseline justify-between text-body-sm text-secondary">
+              <span>Discount</span>
+              <span className="font-mono">−{formatTaka(discount)}</span>
+            </div>
+          </>
+        )}
+        <div className="flex items-baseline justify-between">
+          <span className="text-body text-secondary">
+            {discount > 0 ? 'Paid' : 'Total'} · {form.items.length} {form.items.length === 1 ? 'item' : 'items'}
+          </span>
+          <span className="font-mono text-money-lg">{formatTaka(Math.max(total - discount, 0))}</span>
+        </div>
+        {discount > 0 && <p className="text-body-sm text-muted">The discount is split over the items by price when you save.</p>}
       </div>
 
       <Button type="submit" disabled={saving} className="w-full">
